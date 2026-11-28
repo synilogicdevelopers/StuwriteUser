@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/order_details/widgets/order_gst_breakdown_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_asset_image_widget.dart';
 import 'package:stuwrite_user/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:stuwrite_user/features/checkout/controllers/checkout_controller.dart';
@@ -502,6 +503,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                           OrderAmountCalculation(orderProvider: orderProvider,itemTotalAmount: itemTotalAmount,discount: discount,eeDiscount: eeDiscount,shippingCost: shippingCost, tax: tax, referAndEarnDiscount: referAndEarnDiscount),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                          if (orderProvider.orderDetails != null)
+                            OrderGstBreakdownWidget(details: orderProvider.orderDetails!),
 
                           /// Delivery Man Section
                           orderProvider.orders!.deliveryMan != null ?

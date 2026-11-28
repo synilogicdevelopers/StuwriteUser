@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:stuwrite_user/features/cart/domain/services/cart_service_interface.dart';
 import 'package:stuwrite_user/data/model/api_response.dart';
 import 'package:stuwrite_user/features/cart/domain/models/cart_model.dart';
+import 'package:stuwrite_user/features/cart/domain/models/gst_summary_model.dart';
 import 'package:stuwrite_user/features/product/domain/models/product_model.dart';
 import 'package:stuwrite_user/features/product_details/controllers/product_details_controller.dart';
 import 'package:stuwrite_user/features/shipping/controllers/shipping_controller.dart';
@@ -38,6 +39,20 @@ class CartController extends ChangeNotifier {
 
   void getCartDataLoaded(){
     _getData = false;
+  }
+
+  GstSummaryModel? _gstSummary;
+  GstSummaryModel? get gstSummary => _gstSummary;
+
+  /// GST contained in the checked cart items. Pass [addressId] (checkout) for the exact CGST+SGST / IGST split.
+  Future<void> getGstSummary({String? couponCode, int? addressId}) async {
+    final ApiResponseModel apiResponse = await cartServiceInterface!.getGstSummary(couponCode: couponCode, addressId: addressId);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      _gstSummary = GstSummaryModel.fromJson(Map<String, dynamic>.from(apiResponse.response!.data));
+    } else {
+      _gstSummary = null;
+    }
+    notifyListeners();
   }
 
   Future<ApiResponseModel> getCartData(BuildContext context, {bool reload = true, String? couponCode}) async {
@@ -111,6 +126,40 @@ class CartController extends ChangeNotifier {
     }
     notifyListeners();
     return apiResponse;
+  }
+
+
+  /// Quick add / quantity helpers used by the Home product cards. Unlike [addToCartAPI] they do not pop the
+  /// current route or show a snackbar; they just call the API and refresh the cart. Returns true on success.
+  Future<bool> quickAddToCart(int productId, int quantity) async {
+    final CartModelBody cart = CartModelBody(productId: productId, quantity: quantity, variant: '', color: '');
+    final ApiResponseModel apiResponse = await cartServiceInterface!.addToCartListData(cart, [], null, 0, null, null);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      await getCartData(Get.context!);
+      return true;
+    }
+    ApiChecker.checkApi(apiResponse);
+    return false;
+  }
+
+  Future<bool> quickSetQuantity(int? cartKey, int quantity) async {
+    final ApiResponseModel apiResponse = await cartServiceInterface!.updateQuantity(cartKey, quantity);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      await getCartData(Get.context!);
+      return true;
+    }
+    ApiChecker.checkApi(apiResponse);
+    return false;
+  }
+
+  Future<bool> quickRemove(int? cartKey) async {
+    final ApiResponseModel apiResponse = await cartServiceInterface!.delete(cartKey!);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      await getCartData(Get.context!);
+      return true;
+    }
+    ApiChecker.checkApi(apiResponse);
+    return false;
   }
 
 

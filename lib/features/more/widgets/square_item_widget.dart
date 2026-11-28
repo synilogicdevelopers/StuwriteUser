@@ -77,7 +77,7 @@ class SquareButtonWidget extends StatelessWidget {
               Positioned(top: 5, right: 5,
                 child: Consumer<CartController>(builder: (context, cart, child) {
                   return CircleAvatar(radius: 10, backgroundColor: Theme.of(context).colorScheme.error,
-                      child: Text(count.toString(), style: titilliumSemiBold.copyWith(color: Theme.of(context).cardColor,
+                      child: Text(count.toString(), style: titilliumSemiBold.copyWith(color: Colors.white,
                           fontSize: Dimensions.fontSizeExtraSmall)));
                 })):const SizedBox(),
             ])),

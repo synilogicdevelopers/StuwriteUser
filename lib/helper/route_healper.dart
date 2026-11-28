@@ -669,7 +669,9 @@ class RouterHelper {
   }
 
   static String getSpecificationRoute(String specification) {
-    return _navigateRoute('$specificationScreen?spec=$specification');
+    // Encode: the HTML contains '&', '#', '%', '+' etc. which would otherwise
+    // terminate/alter the query string and truncate the description.
+    return _navigateRoute('$specificationScreen?spec=${Uri.encodeQueryComponent(specification)}');
   }
 
   static String getReviewRoute({

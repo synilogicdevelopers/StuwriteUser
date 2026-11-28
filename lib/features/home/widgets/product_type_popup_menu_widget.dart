@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/features/product/controllers/product_controller.dart';
 import 'package:stuwrite_user/features/product/enums/product_type.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
@@ -8,7 +9,8 @@ import 'package:stuwrite_user/utill/images.dart';
 import 'package:provider/provider.dart';
 
 class ProductPopupFilterWidget extends StatelessWidget {
-  const ProductPopupFilterWidget({super.key});
+  final bool modern; // redesigned default-theme Home
+  const ProductPopupFilterWidget({super.key, this.modern = false});
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +18,14 @@ class ProductPopupFilterWidget extends StatelessWidget {
         selector: (_, productController)=> productController.productType,
         builder: (ctx, productType, _) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+            padding: modern ? const EdgeInsets.symmetric(horizontal: 16, vertical: 4) : const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
             child: Row(children: [
+              if(modern) ...[
+                Icon(Icons.bolt_rounded, color: HomeUi.accent(context), size: 28),
+                const SizedBox(width: 8),
+                Expanded(child: Text(_getFilterTypeTitle(productType, context), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: 20, color: Theme.of(context).textTheme.bodyLarge?.color))),
+              ] else
               Expanded(child: Text(_getFilterTypeTitle(productType, context), style: titleHeader.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color ))),
 
               PopupMenuButton<ProductType>(

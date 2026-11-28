@@ -64,7 +64,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 key: forgetFormKey,
                 child: ListView(padding: const EdgeInsets.all(Dimensions.paddingSizeDefault), children: [
 
-                  Center(child: Padding(padding: const EdgeInsets.all(50), child: Image.asset(Images.logoWithNameImage, height: 150, width: 150))),
+                  Center(child: Padding(padding: const EdgeInsets.all(50), child: Image.asset(Images.logoForTheme(context), height: 150, width: 150))),
 
                   Text(getTranslated('forget_password', context)!, textAlign: TextAlign.center, style: textBold.copyWith(
                       fontSize: Dimensions.fontSizeLarge,

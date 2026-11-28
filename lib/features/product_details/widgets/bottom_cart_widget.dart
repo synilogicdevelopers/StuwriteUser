@@ -7,7 +7,6 @@ import 'package:stuwrite_user/helper/route_healper.dart';
 import 'package:stuwrite_user/helper/shop_helper.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
 import 'package:stuwrite_user/features/cart/controllers/cart_controller.dart';
-import 'package:stuwrite_user/theme/controllers/theme_controller.dart';
 import 'package:stuwrite_user/utill/custom_themes.dart';
 import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:stuwrite_user/utill/images.dart';
@@ -108,8 +107,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
               color: Theme.of(context).primaryColor),
             child: Text(getTranslated('add_to_cart', context)!,
               style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
-                  color: Provider.of<ThemeController>(context, listen: false).darkTheme?
-                  Theme.of(context).hintColor : Theme.of(context).highlightColor),),
+                  color: Colors.white),),
           ),
         )),
       ]),

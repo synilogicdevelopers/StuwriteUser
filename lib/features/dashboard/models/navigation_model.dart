@@ -5,6 +5,7 @@ class NavigationModel {
   String icon;
   Widget screen;
   bool? showCartIcon;
-  NavigationModel({required this.name, required this.icon,  required this.screen, this.showCartIcon = false});
+  IconData? iconData;
+  NavigationModel({required this.name, required this.icon,  required this.screen, this.showCartIcon = false, this.iconData});
 }
 

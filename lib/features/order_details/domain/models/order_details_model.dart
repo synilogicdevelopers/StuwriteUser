@@ -5,6 +5,16 @@ import 'package:stuwrite_user/features/product_details/domain/models/product_det
 import 'package:stuwrite_user/features/shop/domain/models/seller_model.dart';
 
 class OrderDetailsModel {
+  // GST contained in the line price (GST-inclusive stores); null for orders placed before GST was active
+  String? hsnCode;
+  double? gstRate;
+  double? taxableValue;
+  double? cgst;
+  double? sgst;
+  double? igst;
+  String? gstSupplyType;
+  String? placeOfSupplyCode;
+
   int? _id;
   int? _orderId;
   int? _productId;
@@ -126,6 +136,14 @@ class OrderDetailsModel {
 
 
   OrderDetailsModel.fromJson(Map<String, dynamic> json) {
+    hsnCode = json['hsn_code']?.toString();
+    gstRate = json['gst_rate'] != null ? double.tryParse('${json['gst_rate']}') : null;
+    taxableValue = json['taxable_value'] != null ? double.tryParse('${json['taxable_value']}') : null;
+    cgst = json['cgst'] != null ? double.tryParse('${json['cgst']}') : null;
+    sgst = json['sgst'] != null ? double.tryParse('${json['sgst']}') : null;
+    igst = json['igst'] != null ? double.tryParse('${json['igst']}') : null;
+    gstSupplyType = json['gst_supply_type']?.toString();
+    placeOfSupplyCode = json['place_of_supply_code']?.toString();
     _id = json['id'];
     _orderId = json['order_id'];
     _productId = json['product_id'];

@@ -1,42 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:stuwrite_user/localization/controllers/localization_controller.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
-import 'package:stuwrite_user/theme/controllers/theme_controller.dart';
 import 'package:stuwrite_user/utill/custom_themes.dart';
-import 'package:stuwrite_user/utill/dimensions.dart';
-import 'package:provider/provider.dart';
 
 class SearchHomePageWidget extends StatelessWidget {
   const SearchHomePageWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final Color navy = Theme.of(context).primaryColor;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraExtraSmall),
-      child: Container(padding:  const EdgeInsets.symmetric(horizontal: Dimensions.homePagePadding, vertical: Dimensions.paddingSizeSmall),
-
-        alignment: Alignment.center,
-        child: Container(padding:  EdgeInsets.only(
-          left: Provider.of<LocalizationController>(context, listen: false).isLtr?
-          Dimensions.homePagePadding : Dimensions.paddingSizeExtraSmall,
-            right: Provider.of<LocalizationController>(context, listen: false).isLtr? Dimensions.paddingSizeExtraSmall : Dimensions.homePagePadding),
-          height: 60, alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(color: Theme.of(context).cardColor,
-            boxShadow: Provider.of<ThemeController>(context).darkTheme ? null :
-            [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:.1), spreadRadius: 1, blurRadius: 1, offset: const Offset(0,0))],
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-          child: Row(mainAxisAlignment : MainAxisAlignment.spaceBetween, children: [
-
-            Text(getTranslated('search_hint', context)??'', style: textRegular.copyWith(color: Theme.of(context).hintColor)),
-
-            Container(width: 40,height: 40,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
-              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall))),
-              child: Icon(Icons.search, color: Provider.of<ThemeController>(context, listen: false).darkTheme?
-              Colors.white : Theme.of(context).cardColor, size: Dimensions.iconSizeSmall),
-            ),
-
-          ]),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.only(left: 14, right: 5),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: HomeUi.borderOf(context), width: 1.2),
+          boxShadow: [BoxShadow(color: HomeUi.accentBlue.withValues(alpha: .07), blurRadius: 10, offset: const Offset(0, 4))],
         ),
+        child: Row(children: [
+          Icon(Icons.search_rounded, color: navy, size: 24),
+          const SizedBox(width: 10),
+          Expanded(child: Text(getTranslated('search_hint', context) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: textRegular.copyWith(color: HomeUi.muted(context)))),
+          Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.search_rounded, color: Colors.white, size: 24),
+          ),
+        ]),
       ),
     );
   }

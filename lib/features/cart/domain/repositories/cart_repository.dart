@@ -33,6 +33,24 @@ class CartRepository extends DataSyncService implements CartRepositoryInterface 
 
 
   @override
+  Future<ApiResponseModel> getGstSummary({String? couponCode, int? addressId}) async {
+    try {
+      final guestToken = Provider.of<AuthController>(Get.context!, listen: false).getGuestToken();
+      final response = await dioClient.get(
+        AppConstants.gstSummaryUri,
+        queryParameters: {
+          'guest_id': guestToken,
+          if (couponCode != null && couponCode.isNotEmpty) 'coupon_code': couponCode,
+          if (addressId != null) 'address_id': addressId,
+        },
+      );
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
   Future<ApiResponseModel> addToCartListData(CartModelBody cart, List<ChoiceOptions> choiceOptions, List<int>? variationIndexes,
       int? buyNow, int? shippingMethodExist, int? shippingMethodId) async {
     Map<String?, dynamic> choice = {};

@@ -260,7 +260,7 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
                   log("==id22=>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
                   RouterHelper.getTopSellerRoute(
                     action: RouteAction.push,
-                    slug: seller.sellerInfoModelProductDetails?.seller?.shop?.slug,
+                    slug: Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.slug,
                     sellerId: 0,
                     temporaryClose: Provider.of<SplashController>(context, listen: false).configModel?.inhouseTemporaryClose?.status ?? false,
                     vacationStatus: Provider.of<SplashController>(context, listen: false).configModel?.inhouseVacationAdd?.status,
@@ -283,9 +283,9 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
                   borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
                   child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                        child: SizedBox(width: 20, child: Image.asset(Images.storeIcon, color: Theme.of(context).cardColor))),
+                        child: SizedBox(width: 20, child: Image.asset(Images.storeIcon, color: Colors.white))),
                       Text(getTranslated('visit_store', context)!,
-                        style: titilliumBold.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeLarge)),
+                        style: titilliumBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge)),
                     ],
                   )),
                 ),

@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/helper/html_dark_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
 import 'package:stuwrite_user/common/basewidget/custom_app_bar_widget.dart';
@@ -21,7 +22,7 @@ class SpecificationScreen extends StatelessWidget {
             padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
             child: SingleChildScrollView(
               child: HtmlWidget(
-                specification,
+                adaptHtmlForTheme(context, specification),
                 textStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
                 onTapUrl: (String url) {
               return launchUrl(Uri.parse(url),mode: LaunchMode.externalApplication);

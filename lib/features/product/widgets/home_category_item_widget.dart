@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/features/product/domain/models/home_category_product_model.dart';
 import 'package:stuwrite_user/helper/responsive_helper.dart';
 import 'package:stuwrite_user/utill/dimensions.dart';
@@ -11,18 +12,24 @@ class HomeCategoryProductItemWidget extends StatelessWidget {
   final HomeCategoryProduct homeCategoryProduct;
   final int index;
   final bool isHomePage;
-  const HomeCategoryProductItemWidget({super.key, required this.homeCategoryProduct, required this.index, required this.isHomePage});
+  final bool modern; // redesigned default-theme Home
+  const HomeCategoryProductItemWidget({super.key, required this.homeCategoryProduct, required this.index, required this.isHomePage, this.modern = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: index.isEven ? Theme.of(context).cardColor : Theme.of(context).colorScheme.onTertiary,
+      color: modern ? Colors.transparent : (index.isEven ? Theme.of(context).cardColor : Theme.of(context).colorScheme.onTertiary),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
         if(isHomePage) ...[
-          const SizedBox(height: Dimensions.paddingSizeSmall),
+          SizedBox(height: modern ? HomeUi.sectionGap : Dimensions.paddingSizeSmall),
 
-          TitleRowWidget(
+          modern ? HomeSectionHeader(
+            icon: Icons.category_rounded,
+            title: homeCategoryProduct.name ?? '',
+            onViewAll: () => RouterHelper.getBrandCategoryRoute(
+              action: RouteAction.push, isBrand: false, id: homeCategoryProduct.id, name: homeCategoryProduct.name),
+          ) : TitleRowWidget(
             title: homeCategoryProduct.name,
             onTap: () {
               RouterHelper.getBrandCategoryRoute(
@@ -33,7 +40,7 @@ class HomeCategoryProductItemWidget extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
+          SizedBox(height: modern ? 0 : Dimensions.paddingSizeSmall),
 
         ],
 

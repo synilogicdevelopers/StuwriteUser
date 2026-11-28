@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/common/basewidget/title_row_widget.dart';
 import 'package:stuwrite_user/features/address/controllers/address_controller.dart';
 import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
@@ -10,7 +11,6 @@ import 'package:stuwrite_user/features/brand/controllers/brand_controller.dart';
 import 'package:stuwrite_user/features/brand/widgets/brand_list_widget.dart';
 import 'package:stuwrite_user/features/cart/controllers/cart_controller.dart';
 import 'package:stuwrite_user/features/category/controllers/category_controller.dart';
-import 'package:stuwrite_user/features/category/widgets/category_list_widget.dart';
 import 'package:stuwrite_user/features/clearance_sale/widgets/clearance_sale_list_widget.dart';
 import 'package:stuwrite_user/features/deal/controllers/featured_deal_controller.dart';
 import 'package:stuwrite_user/features/deal/controllers/flash_deal_controller.dart';
@@ -19,7 +19,6 @@ import 'package:stuwrite_user/features/deal/widgets/flash_deals_list_widget.dart
 import 'package:stuwrite_user/features/home/shimmers/flash_deal_shimmer.dart';
 import 'package:stuwrite_user/features/home/widgets/announcement_widget.dart';
 import 'package:stuwrite_user/features/home/widgets/aster_theme/find_what_you_need_shimmer.dart';
-import 'package:stuwrite_user/features/home/widgets/featured_product_widget.dart';
 import 'package:stuwrite_user/features/home/widgets/product_list_widget.dart';
 import 'package:stuwrite_user/features/home/widgets/product_type_popup_menu_widget.dart';
 import 'package:stuwrite_user/features/home/widgets/search_home_page_widget.dart';
@@ -138,7 +137,8 @@ class _HomePageState extends State<HomePage> {
     final ConfigModel? configModel = Provider.of<SplashController>(context, listen: false).configModel;
 
 
-    return Scaffold(resizeToAvoidBottomInset: false,
+    return Container(decoration: HomeUi.pageBackground(context), child: Scaffold(resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.transparent,
       body: SafeArea(child: RefreshIndicator(
         onRefresh: () async {
           await HomePage.loadData(true);
@@ -151,8 +151,39 @@ class _HomePageState extends State<HomePage> {
               elevation: 0,
               centerTitle: false,
               automaticallyImplyLeading: false,
-              backgroundColor: Theme.of(context).highlightColor,
-              title: Image.asset(Images.logoWithNameImage, height: 35),
+              backgroundColor: HomeUi.surface(context), // flat page colour: content must not show through the floating header
+              surfaceTintColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              toolbarHeight: 68,
+              titleSpacing: 16,
+              title: Image.asset(Images.logoForTheme(context), height: 46, alignment: Alignment.centerLeft),
+              actions: [
+                Consumer<CartController>(builder: (context, cart, _) {
+                  final int count = cart.cartList.length;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => RouterHelper.getCartScreenRoute(action: RouteAction.push),
+                      child: Container(
+                        width: 46, height: 46,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: HomeUi.borderOf(context), width: 1),
+                          boxShadow: [BoxShadow(color: HomeUi.accentBlue.withValues(alpha: .08), blurRadius: 8, offset: const Offset(0, 3))],
+                        ),
+                        child: Center(child: Badge(
+                          isLabelVisible: count > 0,
+                          label: Text('$count'),
+                          backgroundColor: HomeUi.priceRed,
+                          child: Icon(Icons.shopping_cart_outlined, size: 26, color: Theme.of(context).primaryColor),
+                        )),
+                      ),
+                    ),
+                  );
+                }),
+              ],
             ),
 
             SliverToBoxAdapter(child: Provider.of<SplashController>(context, listen: false).configModel!.announcement!.status == '1'?
@@ -165,18 +196,18 @@ class _HomePageState extends State<HomePage> {
             SliverPersistentHeader(pinned: true, delegate: SliverSearchDelegate(
               child: InkWell(
                 onTap: ()=> RouterHelper.getSearchRoute(action: RouteAction.push),
-                child: const Hero(tag: 'search', child: Material(child: SearchHomePageWidget())),
+                child: Hero(tag: 'search', child: Material(color: HomeUi.surface(context), child: const SearchHomePageWidget())),
               ),
             )),
 
 
+            const SliverToBoxAdapter(child: SizedBox(height: 6)),
             SliverToBoxAdapter(child: BannersWidget()),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
 
 
-            SliverToBoxAdapter(
-              child: CategoryListWidget(isHomePage: true),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: Dimensions.paddingSizeDefault)),
+            const SliverToBoxAdapter(child: HomeCategoryStrip()),
+            const SliverToBoxAdapter(child: SizedBox(height: HomeUi.sectionGap)),
 
             SliverToBoxAdapter(
               child: Column(
@@ -268,7 +299,6 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(
               child: const ClearanceListWidget(),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: Dimensions.paddingSizeDefault)),
 
 
             SliverToBoxAdapter(
@@ -279,19 +309,16 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox();
               }),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: Dimensions.paddingSizeDefault)),
 
 
-            SliverToBoxAdapter(
-              child: const FeaturedProductWidget(),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: Dimensions.paddingSizeDefault)),
+            const SliverToBoxAdapter(child: HomeFeaturedStrip()),
+            const SliverToBoxAdapter(child: SizedBox(height: HomeUi.sectionGap)),
 
             if(!singleVendor)
             SliverToBoxAdapter(
               child: Container(
                 padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                color: Theme.of(context).cardColor,
+                color: Colors.transparent,
                 child: Column(
                   children: [
                     Consumer<ShopController>(
@@ -321,16 +348,16 @@ class _HomePageState extends State<HomePage> {
 
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                child: RecommendedProductWidget()
+                padding: const EdgeInsets.only(bottom: HomeUi.sectionGap),
+                child: RecommendedProductWidget(modern: true)
               ),
             ),
 
 
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                child: LatestProductListWidget()
+                padding: const EdgeInsets.only(bottom: HomeUi.sectionGap),
+                child: LatestProductListWidget(modern: true)
               ),
             ),
 
@@ -339,13 +366,12 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(
               child: Column(
                 children: [
-                  const BrandListWidget(isHomePage: true),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                  const BrandListWidget(isHomePage: true, modern: true),
                 ],
               )
             ),
 
-            const HomeCategoryProductWidget(isHomePage: true),
+            const HomeCategoryProductWidget(isHomePage: true, modern: true),
 
             SliverToBoxAdapter(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -362,11 +388,11 @@ class _HomePageState extends State<HomePage> {
               height: 50,
               child: Align(
                 alignment: Alignment.topLeft,
-                child: Container(color: Theme.of(context).scaffoldBackgroundColor, child: const ProductPopupFilterWidget()),
+                child: Container(color: HomeUi.surface(context), child: const ProductPopupFilterWidget(modern: true)),
               ),
             )),
 
-            HomeProductListWidget(scrollController: _scrollController),
+            SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 6), sliver: HomeProductListWidget(scrollController: _scrollController)),
 
 
           ],
@@ -374,7 +400,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       // ),
-    );
+    ));
   }
 }
 

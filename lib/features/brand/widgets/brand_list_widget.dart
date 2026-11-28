@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/common/basewidget/paginated_list_view_widget.dart';
 import 'package:stuwrite_user/common/basewidget/title_row_widget.dart';
 import 'package:stuwrite_user/features/brand/controllers/brand_controller.dart';
@@ -16,7 +17,8 @@ import 'package:provider/provider.dart';
 
 class BrandListWidget extends StatefulWidget {
   final bool isHomePage;
-  const BrandListWidget({super.key, required this.isHomePage});
+  final bool modern; // redesigned default-theme Home
+  const BrandListWidget({super.key, required this.isHomePage, this.modern = false});
 
   @override
   State<BrandListWidget> createState() => _BrandListWidgetState();
@@ -31,7 +33,7 @@ class _BrandListWidgetState extends State<BrandListWidget> {
       builder: (context, brandProvider, child) {
 
         return (brandProvider.brandListSorted?.isNotEmpty ?? false) ? widget.isHomePage?
-          _HomeBrandItemWidget(brand: brandProvider.brandModel )
+          _HomeBrandItemWidget(brand: brandProvider.brandModel, modern: widget.modern)
         : SingleChildScrollView(
           controller: _scrollController,
           child: PaginatedListView(
@@ -95,7 +97,8 @@ class _BrandListWidgetState extends State<BrandListWidget> {
 
 class _HomeBrandItemWidget extends StatelessWidget {
   final Brand? brand;
-  const _HomeBrandItemWidget({
+  final bool modern;
+  const _HomeBrandItemWidget({this.modern = false, 
     required this.brand,
   });
 
@@ -105,17 +108,21 @@ class _HomeBrandItemWidget extends StatelessWidget {
     final displayBrands = brands.length > 10 ? brands.sublist(0, 10) : brands;
 
     return  Container(
-      color: Theme.of(context).colorScheme.onTertiary,
+      color: modern ? Colors.transparent : Theme.of(context).colorScheme.onTertiary,
       child: Column(
         children: [
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          TitleRowWidget(
+          SizedBox(height: modern ? 0 : Dimensions.paddingSizeSmall),
+          modern ? HomeSectionHeader(
+            icon: Icons.verified_rounded,
+            title: getTranslated('brand', context) ?? '',
+            onViewAll: () => RouterHelper.getBrandViewRoute(action: RouteAction.push),
+          ) : TitleRowWidget(
             title: getTranslated('brand', context),
             onTap: () {
               return RouterHelper.getBrandViewRoute(action: RouteAction.push);
             }
           ),
-          SizedBox(height: Dimensions.paddingSizeSmall),
+          SizedBox(height: modern ? 0 : Dimensions.paddingSizeSmall),
 
           SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
             children: (displayBrands).map((brand) {
@@ -140,13 +147,15 @@ class _HomeBrandItemWidget extends StatelessWidget {
                       ? 0 : Dimensions.paddingSizeDefault,
                 ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Container(width: ResponsiveHelper.isTab(context) ? 120 :50, height: ResponsiveHelper.isTab(context) ? 120 :50,
-                      decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(5)),
+                    Container(width: ResponsiveHelper.isTab(context) ? 120 : (modern ? 64 : 50), height: ResponsiveHelper.isTab(context) ? 120 : (modern ? 64 : 50),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(modern ? 14 : 5)),
                           color: Theme.of(context).highlightColor,
                           boxShadow: Provider.of<ThemeController>(context, listen: false).darkTheme ?
                           null :[BoxShadow(color: Colors.grey.withValues(alpha:0.12), spreadRadius: 1, blurRadius: 1, offset: const Offset(0, 1))]),
-                      child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(5)),
-                          child: CustomImageWidget(image: '${brand.imageFullUrl?.path!}')),
+                      child: ClipRRect(borderRadius: BorderRadius.all(Radius.circular(modern ? 14 : 5)),
+                          child: modern
+                            ? Padding(padding: const EdgeInsets.all(6), child: CustomImageWidget(image: '${brand.imageFullUrl?.path!}', fit: BoxFit.contain))
+                            : CustomImageWidget(image: '${brand.imageFullUrl?.path!}')),
                     ),
                   ],
                   ),
@@ -155,7 +164,7 @@ class _HomeBrandItemWidget extends StatelessWidget {
             }).toList(),
           )),
 
-          SizedBox(height: Dimensions.paddingSizeDefault),
+          SizedBox(height: modern ? 0 : Dimensions.paddingSizeDefault),
 
         ],
       ),

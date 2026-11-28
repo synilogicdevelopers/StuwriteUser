@@ -80,6 +80,7 @@ import 'package:stuwrite_user/common/enums/local_caches_type_enum.dart';
   static const String notificationUri = '/api/v1/notifications';
   static const String seenNotificationUri = '/api/v1/notifications/seen';
   static const String getCartDataUri = '/api/v1/cart';
+  static const String gstSummaryUri = '/api/v1/cart/gst-summary';
   static const String addToCartUri = '/api/v1/cart/add';
   static const String updateCartQuantityUri = '/api/v1/cart/update';
   static const String removeFromCartUri = '/api/v1/cart/remove';

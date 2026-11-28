@@ -113,6 +113,8 @@ class SplashController extends ChangeNotifier {
       try{
         await FirebaseMessaging.instance.getToken();
         await FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+        // admin broadcasts go to this topic: subscribe guests too (logged-in users also subscribe in updateDeviceToken)
+        await FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
       }catch (e) {
         debugPrint("====FirebaseException===>>$e");
       }

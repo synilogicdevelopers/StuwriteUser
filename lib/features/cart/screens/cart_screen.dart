@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/cart/widgets/gst_summary_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_asset_image_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_loader_widget.dart';
 import 'package:stuwrite_user/features/cart/domain/models/cart_model.dart';
@@ -225,7 +226,7 @@ class CartScreenState extends State<CartScreen> {
                 bottomNavigationBar: (!cart.cartLoading && cartList.isNotEmpty) ?
                 Consumer<SplashController>(
                   builder: (context, configProvider,_) {
-                    return Container(height: cartList.isNotEmpty ? 110 : 0, padding: const EdgeInsets.symmetric(
+                    return Container(height: cartList.isNotEmpty ? (cart.gstSummary != null && cart.gstSummary!.gstActive && cart.gstSummary!.totalGst > 0 ? 142 : 110) : 0, padding: const EdgeInsets.symmetric(
                       horizontal: Dimensions.paddingSizeDefault,
                       vertical: Dimensions.paddingSizeSmall
                      ),
@@ -259,6 +260,8 @@ class CartScreenState extends State<CartScreen> {
                           ]),
                         ),
 
+                        GstSummaryWidget(compact: true, refreshToken: amount.toStringAsFixed(2)),
+
                         Row(
                           children: [
                             Stack(
@@ -284,7 +287,7 @@ class CartScreenState extends State<CartScreen> {
                                       shape: BoxShape.circle,
                                       color: Theme.of(context).colorScheme.error,
                                     ),
-                                    child: Text(totalItemCheckedCount.toString(), style: titleRegular.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeSmall)),
+                                    child: Text(totalItemCheckedCount.toString(), style: titleRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
                                   ),
                                 ),
                               ]

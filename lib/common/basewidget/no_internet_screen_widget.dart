@@ -61,7 +61,7 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 alignment: Alignment.center,
-                child: Text(getTranslated('RETRY', context)!, style: titilliumSemiBold.copyWith(color: Theme.of(context).highlightColor, fontSize: Dimensions.fontSizeLarge)),
+                child: Text(getTranslated('RETRY', context)!, style: titilliumSemiBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge)),
               ),
             ),
           ) : const SizedBox.shrink(),

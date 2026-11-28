@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/title_row_widget.dart';
 import 'package:stuwrite_user/features/category/controllers/category_controller.dart';
 import 'package:stuwrite_user/features/category/widgets/category_widget.dart';
-import 'package:stuwrite_user/localization/controllers/localization_controller.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
 import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +33,7 @@ class CategoryListWidget extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           categoryProvider.categoryList.isNotEmpty ?
-          SizedBox( height: Provider.of<LocalizationController>(context, listen: false).isLtr ? MediaQuery.of(context).size.width/3.2 : MediaQuery.of(context).size.width/3,
+          SizedBox( height: 120, // content-sized (70 icon + 2-line label); must not grow with screen width
             child: ListView.builder(
               padding: EdgeInsets.zero,
               scrollDirection: Axis.horizontal,

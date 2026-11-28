@@ -7,6 +7,8 @@ abstract class CartServiceInterface{
 
   Future<dynamic> getCartList({String? couponCode});
 
+  Future<dynamic> getGstSummary({String? couponCode, int? addressId});
+
   Future<dynamic> delete(int id);
 
   Future<dynamic> addToCartListData(CartModelBody cart, List<ChoiceOptions> choiceOptions, List<int>? variationIndexes, int buyNow, int? shippingMethodExist, int? shippingMethodId);

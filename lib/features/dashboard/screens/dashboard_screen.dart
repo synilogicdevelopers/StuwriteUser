@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
 import 'package:stuwrite_user/features/cart/controllers/cart_controller.dart';
-import 'package:stuwrite_user/features/cart/screens/cart_screen.dart';
+import 'package:stuwrite_user/features/category/screens/category_screen.dart';
 import 'package:stuwrite_user/features/chat/controllers/chat_controller.dart';
 import 'package:stuwrite_user/features/dashboard/models/navigation_model.dart';
-import 'package:stuwrite_user/features/dashboard/widgets/dashboard_menu_widget.dart';
+import 'package:stuwrite_user/features/dashboard/widgets/curved_bottom_bar.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/features/deal/controllers/flash_deal_controller.dart';
 import 'package:stuwrite_user/features/restock/controllers/restock_controller.dart';
 import 'package:stuwrite_user/features/search_product/controllers/search_product_controller.dart';
@@ -12,7 +13,6 @@ import 'package:stuwrite_user/features/wishlist/controllers/wishlist_controller.
 import 'package:stuwrite_user/helper/network_info.dart';
 import 'package:stuwrite_user/features/splash/controllers/splash_controller.dart';
 import 'package:stuwrite_user/main.dart';
-import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:stuwrite_user/features/dashboard/widgets/app_exit_card_widget.dart';
 import 'package:stuwrite_user/features/chat/screens/inbox_screen.dart';
 import 'package:stuwrite_user/utill/images.dart';
@@ -77,15 +77,16 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         NavigationModel(
           name: 'home',
           icon: Images.homeImage,
+          iconData: Icons.home_rounded,
           screen: (splashController.configModel?.activeTheme == "default")
             ? const HomePage() : (splashController.configModel?.activeTheme == "theme_aster")
             ? const AsterThemeHomeScreen(): const HomePage(),
         ),
 
-        NavigationModel(name: 'inbox', icon: Images.messageImage, screen: InboxScreen(fromDashboard: true)),
-        NavigationModel(name: 'cart', icon: Images.cartArrowDownImage, screen: const CartScreen(showBackButton: false, fromDashboard: true), showCartIcon: true),
-        NavigationModel(name: 'orders', icon: Images.shoppingImage, screen:  const OrderScreen(isBacButtonExist: false, fromDashboard: true)),
-        NavigationModel(name: 'accounts', icon: Images.moreImage, screen:  const MoreScreen()),
+        NavigationModel(name: 'inbox', icon: Images.messageImage, iconData: Icons.mail_outline_rounded, screen: InboxScreen(fromDashboard: true)),
+        NavigationModel(name: 'CATEGORY', icon: Images.category, iconData: Icons.grid_view_rounded, screen: const CategoryScreen(showBackButton: false)),
+        NavigationModel(name: 'orders', icon: Images.shoppingImage, iconData: Icons.assignment_turned_in_outlined, screen:  const OrderScreen(isBacButtonExist: false, fromDashboard: true)),
+        NavigationModel(name: 'accounts', icon: Images.moreImage, iconData: Icons.person_rounded, screen:  const MoreScreen()),
       ];
 
 
@@ -114,14 +115,10 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         key: _scaffoldKey,
 
         body: PageStorage(bucket: bucket, child: _screens[_pageIndex].screen),
-        bottomNavigationBar: Container(height: 68,
-          decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(Dimensions.paddingSizeLarge)),
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(offset: const Offset(1,1), blurRadius: 2, spreadRadius: 1,
-                color: Theme.of(context).primaryColor.withValues(alpha:.125))],),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: _getBottomWidget(singleVendor)))));
+        // the strip above the curved bar (where the raised button sits) matches the page behind it
+        bottomNavigationBar: ColoredBox(
+          color: _pageIndex == 0 ? HomeUi.surface(context) : Theme.of(context).scaffoldBackgroundColor,
+          child: CurvedBottomBar(screens: _screens, selectedIndex: _pageIndex, onTap: _setPage))));
   }
 
 
@@ -130,18 +127,4 @@ class DashBoardScreenState extends State<DashBoardScreen> {
       _pageIndex = pageIndex;
     });
   }
-
-  List<Widget> _getBottomWidget(bool isSingleVendor) {
-    List<Widget> list = [];
-    for(int index = 0; index < _screens.length; index++) {
-      list.add(Expanded(child: CustomMenuWidget(
-        isSelected: _pageIndex == index,
-        name: _screens[index].name,
-        icon: _screens[index].icon,
-        showCartCount: _screens[index].showCartIcon ?? false,
-        onTap: () => _setPage(index))));
-    }
-    return list;
-  }
-
 }

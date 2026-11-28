@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/common/basewidget/slider_product_shimmer_widget.dart';
 import 'package:stuwrite_user/features/product/controllers/product_controller.dart';
 import 'package:stuwrite_user/features/product/domain/models/product_model.dart';
@@ -12,7 +13,8 @@ import 'package:provider/provider.dart';
 
 
 class LatestProductListWidget extends StatelessWidget {
-  const LatestProductListWidget({super.key});
+  final bool modern; // redesigned default-theme Home
+  const LatestProductListWidget({super.key, this.modern = false});
 
   @override
   Widget build(BuildContext context) {
@@ -23,20 +25,27 @@ class LatestProductListWidget extends StatelessWidget {
         final size = MediaQuery.of(context).size;
 
         return (latestProductModel?.products?.isNotEmpty ?? false)  ? Container(
-          padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          color: Theme.of(context).cardColor,
+          padding: EdgeInsets.symmetric(vertical: modern ? 0 : Dimensions.paddingSizeSmall),
+          color: modern ? Colors.transparent : Theme.of(context).cardColor,
           child: Column( children: [
-            TitleRowWidget(
+            modern ? HomeSectionHeader(
+              icon: Icons.auto_awesome_rounded,
+              title: getTranslated('latest_products', context) ?? '',
+              onViewAll: () => RouterHelper.getViewAllProductScreenRoute(productType: ProductType.latestProduct, action: RouteAction.push),
+            ) : TitleRowWidget(
               title: getTranslated('latest_products', context),
               onTap: () => RouterHelper.getViewAllProductScreenRoute(productType: ProductType.latestProduct, action: RouteAction.push),
             ),
 
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+            SizedBox(height: modern ? 0 : Dimensions.paddingSizeSmall),
 
 
 
             SizedBox(
-              height: (latestProductModel?.products?.length ?? 0) > 5 ? size.height * 0.35 : size.height * 0.16,
+              // modern: sized from the content (rows of ~124dp) so the gap below is identical on every screen height
+              height: modern
+                ? ((latestProductModel?.products?.length ?? 0) > 5 ? 2 * 124.0 + 5 : 124.0)
+                : ((latestProductModel?.products?.length ?? 0) > 5 ? size.height * 0.35 : size.height * 0.16),
               child: GridView.builder(
                 clipBehavior: Clip.none,
                 itemCount: latestProductModel?.products?.length,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/common/basewidget/discount_tag_widget.dart';
 import 'package:stuwrite_user/features/product/controllers/product_controller.dart';
 import 'package:stuwrite_user/helper/price_converter.dart';
@@ -18,7 +19,8 @@ import 'package:provider/provider.dart';
 
 class RecommendedProductWidget extends StatelessWidget {
   final bool fromAsterTheme;
-  const RecommendedProductWidget({super.key,  this.fromAsterTheme = false});
+  final bool modern; // redesigned default-theme Home
+  const RecommendedProductWidget({super.key,  this.fromAsterTheme = false, this.modern = false});
 
 
   @override
@@ -26,8 +28,8 @@ class RecommendedProductWidget extends StatelessWidget {
     final Size size = MediaQuery.sizeOf(context);
     final bool isLtr  = Provider.of<LocalizationController>(context, listen: false).isLtr;
     return Container(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
-      color: Theme.of(context).colorScheme.onTertiary,
+      padding: EdgeInsets.only(top: modern ? 0 : Dimensions.paddingSizeSmall, bottom: modern ? 0 : Dimensions.paddingSizeDefault),
+      color: modern ? Colors.transparent : Theme.of(context).colorScheme.onTertiary,
       child: Column(children: [
         Consumer<ProductController>(
           builder: (context, recommended, child) {
@@ -40,7 +42,7 @@ class RecommendedProductWidget extends StatelessWidget {
               RouterHelper.getProductDetailsRoute(action: RouteAction.push, productId: recommended.recommendedProduct!.id, slug: recommended.recommendedProduct!.slug);
             },
               child: Stack(children: [
-                  Positioned(top: -10, left: MediaQuery.of(context).size.width*0.35,
+                  if(!modern) Positioned(top: -10, left: MediaQuery.of(context).size.width*0.35,
                     child: Image.asset(Images.dealOfTheDay, width: 150, height: 150, opacity: const AlwaysStoppedAnimation(0.25))
                   ),
 
@@ -61,6 +63,7 @@ class RecommendedProductWidget extends StatelessWidget {
                               Theme.of(context).hintColor : Theme.of(context).primaryColor)))]
                       ) :
 
+                      modern ? HomeSectionHeader(icon: Icons.local_offer_rounded, title: getTranslated('deal_of_the_day', context) ?? '') :
                       Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault,
                           top: Dimensions.paddingSizeExtraSmall),
                         child: Text(getTranslated('deal_of_the_day', context)??'',

@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 
 class HomeCategoryProductWidget extends StatelessWidget {
   final bool isHomePage;
-  const HomeCategoryProductWidget({super.key, required this.isHomePage});
+  final bool modern; // redesigned default-theme Home
+  const HomeCategoryProductWidget({super.key, required this.isHomePage, this.modern = false});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class HomeCategoryProductWidget extends StatelessWidget {
           delegate: SliverChildBuilderDelegate(
             (context, index) {
               return HomeCategoryProductItemWidget(homeCategoryProduct: homeCategoryProductController.homeCategoryProductList[index],
-                index: index, isHomePage: isHomePage);
+                index: index, isHomePage: isHomePage, modern: modern);
             },
             childCount: homeCategoryProductController.homeCategoryProductList.length,
           ),

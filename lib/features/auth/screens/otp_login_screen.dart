@@ -108,10 +108,10 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
 
                         child: Center(
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            const Directionality(
+                            Directionality(
                               textDirection: TextDirection.ltr,
                               child: CustomAssetImageWidget(
-                                Images.logoWithNameImage, width: 150, height: 140, fit: BoxFit.scaleDown,
+                                Images.logoForTheme(context), width: 150, height: 140, fit: BoxFit.scaleDown,
                               ),
                             ),
 

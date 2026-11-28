@@ -100,10 +100,10 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
 
                 SizedBox(height: size.height * 0.05),
 
-                const Directionality(
+                Directionality(
                   textDirection: TextDirection.ltr,
                   child: CustomAssetImageWidget(
-                    Images.logoWithNameImage,
+                    Images.logoForTheme(context),
                     height: 100,
                     width: 150,
                     // fit: BoxFit.scaleDown,

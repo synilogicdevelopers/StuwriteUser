@@ -166,7 +166,7 @@ class _AsterThemeHomeScreenState extends State<AsterThemeHomeScreen> {
             centerTitle: false,
             automaticallyImplyLeading: false,
             backgroundColor: Theme.of(context).highlightColor,
-            title: Image.asset(Images.logoWithNameImage, height: 35)),
+            title: Image.asset(Images.logoForTheme(context), height: 35)),
 
           SliverToBoxAdapter(child: Provider.of<SplashController>(context, listen: false).configModel!.announcement!.status == '1'?
           Consumer<SplashController>(

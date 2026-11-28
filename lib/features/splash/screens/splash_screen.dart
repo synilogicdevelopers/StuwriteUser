@@ -10,6 +10,7 @@ import 'package:stuwrite_user/push_notification/models/notification_body.dart';
 import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
 import 'package:stuwrite_user/theme/controllers/theme_controller.dart';
 import 'package:stuwrite_user/utill/app_constants.dart';
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:stuwrite_user/utill/custom_themes.dart';
 import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:stuwrite_user/utill/images.dart';
@@ -276,7 +277,7 @@ class SplashWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Theme.of(context).primaryColor,
+      color: ColorResources.colorPrimary, // brand navy in both themes (the dark theme's primary is a lighter blue)
       child: Column(mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,

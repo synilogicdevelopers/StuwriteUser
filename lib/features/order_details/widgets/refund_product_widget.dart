@@ -290,7 +290,7 @@ class _RefundProductWidgetState extends State<RefundProductWidget> {
               ),
               child: Text(
                 getTranslated('req_refund', context)!,
-                style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor),
+                style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
               ),
             ),
           );
@@ -341,7 +341,7 @@ class _RefundProductWidgetState extends State<RefundProductWidget> {
               ),
               child: Text(
                 getTranslated('view_refund', context) ?? '',
-                style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor),
+                style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
               ),
             ),
           );

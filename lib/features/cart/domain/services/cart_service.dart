@@ -125,6 +125,11 @@ class CartService implements CartServiceInterface{
   }
 
   @override
+  Future getGstSummary({String? couponCode, int? addressId}) async {
+    return await cartRepositoryInterface.getGstSummary(couponCode: couponCode, addressId: addressId);
+  }
+
+  @override
   Future addRemoveCartSelectedItem(Map<String,dynamic> data) async{
     return await cartRepositoryInterface.addRemoveCartSelectedItem(data);
   }

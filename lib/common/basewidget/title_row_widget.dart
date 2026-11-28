@@ -92,7 +92,8 @@ class TitleRowWidget extends StatelessWidget {
 
             isFlash? Image.asset(Images.flashDeal, scale: 4):const SizedBox(),
 
-            Flexible(
+            // only reserve space for the countdown when there is one (otherwise it halves the title width)
+            eventDuration == null ? const SizedBox.shrink() : Flexible(
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 eventDuration == null ? const Expanded(child: SizedBox.shrink()) :
 

@@ -24,8 +24,13 @@ class FeaturedProductWidget extends StatelessWidget {
     return Selector<ProductController, ProductModel?>(
       selector: (ctx, productController)=> productController.featuredProductModel,
         builder: (context, featuredProductModel, _) {
-      return (featuredProductModel?.products?.isNotEmpty ?? false)  ? ColoredBox(
-        color: Theme.of(context).colorScheme.onTertiary,
+      return (featuredProductModel?.products?.isNotEmpty ?? false)  ? Container(
+        margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
+          boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha: .12), blurRadius: 6, offset: const Offset(0, 2))],
+        ),
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(

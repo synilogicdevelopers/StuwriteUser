@@ -14,6 +14,7 @@ import 'package:stuwrite_user/helper/route_healper.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
 import 'package:stuwrite_user/main.dart';
 import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
+import 'package:stuwrite_user/features/cart/widgets/gst_summary_widget.dart';
 import 'package:stuwrite_user/features/cart/controllers/cart_controller.dart';
 import 'package:stuwrite_user/features/coupon/controllers/coupon_controller.dart';
 import 'package:stuwrite_user/features/splash/controllers/splash_controller.dart';
@@ -346,6 +347,22 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                       (_order + widget.shippingFee - (_referralDiscount ?? 0) - widget.discount - _couponDiscount! + _tax),
                                     ),
                                   ),
+
+                                  if (splashController.configModel?.systemTaxIncludeStatus == 1)
+                                    Builder(builder: (context) {
+                                      final addressController = Provider.of<AddressController>(context);
+                                      final coupon = Provider.of<CouponController>(context);
+                                      final int? addressIdForGst = (checkoutController.addressIndex != null &&
+                                              addressController.addressList != null &&
+                                              checkoutController.addressIndex! < addressController.addressList!.length)
+                                          ? addressController.addressList![checkoutController.addressIndex!].id
+                                          : null;
+                                      final String? couponCodeForGst = (coupon.discount ?? 0) > 0 ? coupon.couponCode : null;
+                                      return Padding(
+                                        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                                        child: GstSummaryWidget(addressId: addressIdForGst, couponCode: couponCodeForGst),
+                                      );
+                                    }),
 
                                   SizedBox(height: Dimensions.paddingSizeSmall),
                                 ],

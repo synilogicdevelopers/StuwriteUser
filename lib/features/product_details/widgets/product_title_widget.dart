@@ -4,6 +4,7 @@ import 'package:stuwrite_user/common/basewidget/custom_directionality_widget.dar
 import 'package:stuwrite_user/features/product_details/controllers/product_details_controller.dart';
 import 'package:stuwrite_user/features/product_details/domain/models/product_details_model.dart';
 import 'package:stuwrite_user/features/review/controllers/review_controller.dart';
+import 'package:stuwrite_user/features/splash/controllers/splash_controller.dart';
 import 'package:stuwrite_user/helper/color_helper.dart';
 import 'package:stuwrite_user/helper/price_converter.dart';
 import 'package:stuwrite_user/helper/product_helper.dart';
@@ -84,6 +85,14 @@ class ProductTitleWidget extends StatelessWidget {
                 ),
               ],
             ]),
+
+            // prices already contain GST when the store's tax setup is "inclusive"
+            if (Provider.of<SplashController>(context, listen: false).configModel?.systemTaxIncludeStatus == 1)
+              Padding(
+                padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+                child: Text(getTranslated('inclusive_of_all_taxes', context) ?? 'Inclusive of all taxes',
+                  style: textRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+              ),
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
 

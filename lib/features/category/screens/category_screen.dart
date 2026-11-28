@@ -11,7 +11,8 @@ import 'package:stuwrite_user/common/basewidget/custom_app_bar_widget.dart';
 import 'package:provider/provider.dart';
 
 class CategoryScreen extends StatefulWidget {
-  const CategoryScreen({super.key});
+  final bool showBackButton;
+  const CategoryScreen({super.key, this.showBackButton = true});
 
   @override
   State<CategoryScreen> createState() => _CategoryScreenState();
@@ -20,12 +21,15 @@ class CategoryScreen extends StatefulWidget {
 class _CategoryScreenState extends State<CategoryScreen> {
   @override
   void initState() {
-    Provider.of<ProductController>(context, listen: false).initBrandOrCategoryProductList(
-      isBrand: false,
-      id: Provider.of<CategoryController>(context, listen: false).categoryList[0].id,
-      offset: 1,
-      isUpdate: false,
-    );
+    final categoryList = Provider.of<CategoryController>(context, listen: false).categoryList;
+    if(categoryList.isNotEmpty) {
+      Provider.of<ProductController>(context, listen: false).initBrandOrCategoryProductList(
+        isBrand: false,
+        id: categoryList[0].id,
+        offset: 1,
+        isUpdate: false,
+      );
+    }
 
     Provider.of<CategoryController>(context, listen: false).onChangeSelectedIndex(0, isUpdate: false);
     super.initState();
@@ -34,7 +38,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: getTranslated('CATEGORY', context)),
+      appBar: CustomAppBar(title: getTranslated('CATEGORY', context), isBackButtonExist: widget.showBackButton),
       body: Consumer<CategoryController>(
         builder: (context, categoryProvider, child) {
           return categoryProvider.categoryList.isNotEmpty ?

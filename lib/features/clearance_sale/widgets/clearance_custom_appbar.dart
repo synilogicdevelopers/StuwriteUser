@@ -50,7 +50,7 @@ class ClearanceCustomAppBar extends StatelessWidget implements PreferredSizeWidg
 
             showLogo?
             Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                child: SizedBox(child: Image.asset(Images.logoWithNameImage))): const SizedBox())
+                child: SizedBox(child: Image.asset(Images.logoForTheme(context)))): const SizedBox())
 
     );
   }

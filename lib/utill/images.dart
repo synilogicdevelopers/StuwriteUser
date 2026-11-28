@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 
 class Images {
   static const String moreFilledImage = 'assets/images/more_filled.png';
@@ -8,6 +10,10 @@ class Images {
   static const String logo = 'assets/images/logo.png';
   static const String logoWithNameImage = 'assets/images/logo_with_name.png';
   static const String logoWithNameImageWhite = 'assets/images/logo_with_name_white.png';
+
+  /// The logo variant that is readable on the current theme (the dark-navy lettering disappears on the dark page).
+  static String logoForTheme(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? logoWithNameImageWhite : logoWithNameImage;
   static const String messageImage = 'assets/images/inbox.png';
   static const String moreImage = 'assets/images/more.png';
   static const String shoppingImage = 'assets/images/order.png';

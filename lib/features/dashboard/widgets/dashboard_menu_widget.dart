@@ -12,11 +12,12 @@ class CustomMenuWidget extends StatelessWidget {
   final String icon;
   final bool showCartCount;
   final VoidCallback onTap;
+  final IconData? iconData;
 
   const CustomMenuWidget({
     super.key, required this.isSelected,
     required this.name, required this.icon,
-    required this.onTap, this.showCartCount = false,
+    required this.onTap, this.showCartCount = false, this.iconData,
   });
 
   @override
@@ -25,11 +26,14 @@ class CustomMenuWidget extends StatelessWidget {
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
       onTap: onTap,
-      child: Padding(padding: const EdgeInsets.all(8),
-        child: SizedBox(width: isSelected ? 90 : 50, child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+        child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
 
             Stack(children: [
+              iconData != null ? Icon(iconData,
+                color: isSelected? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+                size: Dimensions.menuIconSize) :
               Image.asset(
                 icon, color: isSelected? Theme.of(context).primaryColor : Theme.of(context).hintColor,
                 width: Dimensions.menuIconSize, height: Dimensions.menuIconSize,
@@ -53,12 +57,12 @@ class CustomMenuWidget extends StatelessWidget {
 
             ]),
 
-            isSelected ?
-            Text(getTranslated(name, context)!, maxLines: 1, overflow: TextOverflow.ellipsis,
+            FittedBox(fit: BoxFit.scaleDown, child: isSelected ?
+            Text(getTranslated(name, context)!, maxLines: 1,
                 style: textBold.copyWith(color:  Theme.of(context).primaryColor)) :
 
-            Text(getTranslated(name, context)!, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: textRegular.copyWith(color: Theme.of(context).hintColor)),
+            Text(getTranslated(name, context)!, maxLines: 1,
+                style: textRegular.copyWith(color: Theme.of(context).hintColor))),
 
             if(isSelected)
               Container(width: 5,height: 3,

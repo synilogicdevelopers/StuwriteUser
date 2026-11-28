@@ -19,6 +19,7 @@ import 'package:stuwrite_user/theme/controllers/theme_controller.dart';
 import 'package:stuwrite_user/utill/custom_themes.dart';
 import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:stuwrite_user/utill/images.dart';
+import 'package:stuwrite_user/utill/indian_states.dart';
 import 'package:stuwrite_user/common/basewidget/custom_button_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_app_bar_widget.dart';
 import 'package:stuwrite_user/common/basewidget/show_custom_snakbar_widget.dart';
@@ -57,6 +58,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   bool _updateAddress = true;
   Address? _address;
   String zip = '',  country = 'IN';
+  String? _selectedState;
   late LatLng _defaut;
 
   final GlobalKey<FormState> _addressFormKey = GlobalKey();
@@ -101,6 +103,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       // _contactPersonNumberController.text = '${widget.address?.phone}';
       _cityController.text = '${widget.address?.city}';
       _zipCodeController.text = '${widget.address?.zip}';
+      _selectedState = indianStates.contains(widget.address?.state) ? widget.address?.state : null;
       if (widget.address!.addressType == 'Home') {
         Provider.of<AddressController>(context, listen: false).updateAddressIndex(0, false);
       } else if (widget.address!.addressType == 'Workplace') {
@@ -495,6 +498,21 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                           ),
                           const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
 
+                          // State decides CGST+SGST (same state as the seller) versus IGST on the GST invoice
+                          DropdownButtonFormField<String>(
+                            initialValue: _selectedState,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: '${getTranslated('state', context) ?? 'State'} *',
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                            ),
+                            hint: Text(getTranslated('select_state', context) ?? 'Select state'),
+                            items: indianStates.map((s) => DropdownMenuItem<String>(value: s, child: Text(s))).toList(),
+                            validator: (value) => (value == null || value.isEmpty) ? (getTranslated('state_is_required', context) ?? 'State is required') : null,
+                            onChanged: (value) => setState(() => _selectedState = value),
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
+
                           Container(height: 50.0,
                             margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                             child: CustomButton(
@@ -510,6 +528,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     email: _contactPersonEmailController.text.trim(),
                                     city: _cityController.text,
                                     zip: _zipCodeController.text,
+                                    state: _selectedState,
                                     country:  _countryCodeController.text,
                                     guestId: Provider.of<AuthController>(context, listen: false).getGuestToken(),
                                     isBilling: _address == Address.billing,

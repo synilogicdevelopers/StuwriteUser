@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/helper/html_dark_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_image_widget.dart';
 import 'package:stuwrite_user/features/splash/domain/models/business_pages_model.dart';
@@ -34,7 +35,7 @@ class HtmlViewScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                HtmlWidget(page?.description ?? '',
+                HtmlWidget(adaptHtmlForTheme(context, page?.description ?? ''),
                   onTapUrl: (String url) {
                     return launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
                   },

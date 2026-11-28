@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/helper/html_dark_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/helper/route_healper.dart';
 import 'package:stuwrite_user/localization/language_constrants.dart';
@@ -33,7 +34,7 @@ class ProductSpecificationWidget extends StatelessWidget {
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
                   child: HtmlWidget(
-                    productSpecification,
+                    adaptHtmlForTheme(context, productSpecification),
                     onTapUrl: (String url) {
                       return launchUrl(Uri.parse(url),
                       mode: LaunchMode.externalApplication);
