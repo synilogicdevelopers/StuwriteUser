@@ -165,7 +165,7 @@ Future<void> main() async {
       await Firebase.initializeApp();
     }
 
-    await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+    await FlutterDownloader.initialize(debug: false, ignoreSsl: false);
     await di.init();
 
     flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
