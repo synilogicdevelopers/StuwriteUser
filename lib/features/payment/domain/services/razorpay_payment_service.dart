@@ -60,6 +60,7 @@ class RazorpayPaymentService {
       customerContact: customerContact,
       callbackUrl: callbackUrl,
       verifyPaymentBaseUrl: '${AppConstants.baseUrl}/payment/razor-pay/verify-payment',
+      paymentOption: _firstMatch(html, RegExp(r'rzpPaymentOption\s*=\s*"([a-z_]*)"')) ?? '',
     );
   }
 

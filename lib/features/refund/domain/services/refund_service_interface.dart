@@ -1,7 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 
 abstract class RefundServiceInterface{
-  Future<dynamic> refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file);
+  Future<dynamic> refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file, {String refundType = 'refund'});
 
   Future<dynamic> getRefundInfo(int? orderDetailsId);
 

@@ -19,6 +19,7 @@ class CurvedBottomBar extends StatelessWidget {
   static const double sideMargin = 12;
   static const double bottomMargin = 8;
   static const Color accent = Color(0xFFF2B33D);
+  static const Color activeBlue = Color(0xFF1A3A8F);
 
   const CurvedBottomBar({super.key, required this.screens, required this.selectedIndex, required this.onTap});
 
@@ -40,11 +41,12 @@ class CurvedBottomBar extends StatelessWidget {
               painter: _CurvedBarPainter(color: barColor, shadowColor: navy.withValues(alpha: .22),
                 bubbleRadius: bubbleSize / 2, bubbleCenterY: -bubbleLift + bubbleSize / 2, gap: cradleGap),
               child: Row(children: [
-                for(int i = 0; i < screens.length; i++)
+                for(int i = 0; i < screens.length; i++) ...[
                   i == center
                     ? const SizedBox(width: bubbleSize + 44)
                     : Expanded(child: _TabItem(
                         model: screens[i], selected: i == selectedIndex, color: navy, onTap: () => onTap(i))),
+                ],
               ]),
             ),
           ),
@@ -83,7 +85,11 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color tone = selected ? color : color.withValues(alpha: .82);
+    // reference 3: active item (icon, label, underline) in deep blue-navy, inactive in a muted navy-grey
+    // In dark mode the deep navy would vanish on the dark bar, so use the (lighter) theme colour / white instead.
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color activeColor = isDark ? color : CurvedBottomBar.activeBlue;
+    final Color tone = selected ? activeColor : (isDark ? Colors.white70 : color.withValues(alpha: .65));
     return InkWell(
       onTap: onTap,
       highlightColor: Colors.transparent,
@@ -97,7 +103,7 @@ class _TabItem extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 3, width: selected ? 38 : 0,
-          decoration: BoxDecoration(color: CurvedBottomBar.accent, borderRadius: BorderRadius.circular(3)),
+          decoration: BoxDecoration(color: activeColor, borderRadius: BorderRadius.circular(3)),
         ),
       ]),
     );

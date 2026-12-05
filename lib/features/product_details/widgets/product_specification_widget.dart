@@ -19,7 +19,7 @@ class ProductSpecificationWidget extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Column(crossAxisAlignment : CrossAxisAlignment.start, children: [
-        Text(getTranslated('product_specification', context)??'', style: textBold.copyWith(
+        Text(getTranslated('description', context)??'', style: textBold.copyWith(
           color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge
         )),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),

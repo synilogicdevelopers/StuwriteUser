@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_loader_widget.dart';
 import 'package:stuwrite_user/features/cart/domain/models/cart_model.dart';
 import 'package:stuwrite_user/features/cart/widgets/cart_quantity_button_widget.dart';
+import 'package:stuwrite_user/features/cart/widgets/cart_item_rating_info_widget.dart';
 import 'package:stuwrite_user/features/cart/widgets/custom_checkbox_widget.dart';
 import 'package:stuwrite_user/features/product_details/widgets/min_order_quanty_widget.dart';
 import 'package:stuwrite_user/helper/price_converter.dart';
@@ -346,6 +347,8 @@ class _CartProductDetailsWidget extends StatelessWidget {
         ) : const SizedBox(),
         const SizedBox(width: Dimensions.paddingSizeSmall),
 
+        // Rating + "View details" (seller / brand / publisher info)
+        CartItemRatingInfo(cartModel: cartModel),
 
         /// Todo: remove vat tax
         // Tax info

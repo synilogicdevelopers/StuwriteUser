@@ -17,8 +17,8 @@ class RefundService implements RefundServiceInterface{
   }
 
   @override
-  Future refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file) async{
-    return await refundRepositoryInterface.refundRequest(orderDetailsId, amount, refundReason, file);
+  Future refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file, {String refundType = 'refund'}) async{
+    return await refundRepositoryInterface.refundRequest(orderDetailsId, amount, refundReason, file, refundType: refundType);
   }
 
 }

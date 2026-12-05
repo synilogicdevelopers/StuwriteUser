@@ -203,6 +203,12 @@ class _HomePageState extends State<HomePage> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 6)),
             SliverToBoxAdapter(child: BannersWidget()),
+            SliverToBoxAdapter(child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+              child: Text(getTranslated('explore_and_grab_the_best_deals', context) ?? 'Explore and grab the best deals',
+                textAlign: TextAlign.center,
+                style: robotoBold.copyWith(fontSize: 18, color: Theme.of(context).textTheme.bodyLarge?.color)),
+            )),
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
 
 

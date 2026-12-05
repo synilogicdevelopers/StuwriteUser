@@ -15,6 +15,7 @@ import 'package:stuwrite_user/localization/language_constrants.dart';
 import 'package:stuwrite_user/main.dart';
 import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
 import 'package:stuwrite_user/features/cart/widgets/gst_summary_widget.dart';
+import 'package:stuwrite_user/features/cart/widgets/cart_item_rating_info_widget.dart';
 import 'package:stuwrite_user/features/cart/controllers/cart_controller.dart';
 import 'package:stuwrite_user/features/coupon/controllers/coupon_controller.dart';
 import 'package:stuwrite_user/features/splash/controllers/splash_controller.dart';
@@ -172,7 +173,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                             billingAddressId: billingAddressId,
                                             couponCode: couponCode,
                                             couponDiscount: couponCodeAmount,
-                                            paymentMethod: orderProvider.selectedDigitalPaymentMethodName);
+                                            paymentMethod: orderProvider.selectedDigitalPaymentMethodName,
+                                            paymentOption: orderProvider.selectedPaymentOption);
 
                                       } else if (orderProvider.isCODChecked && !widget.onlyDigital){
                                         orderProvider.placeOrder(callback: _callback,
@@ -248,6 +250,31 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                       children: [
                         SizedBox(height: Dimensions.paddingSizeSmall),
 
+                        // Items being ordered, with their rating and a "View details" link.
+                        if (widget.cartList.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,
+                              boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha: 0.2), spreadRadius: 3, blurRadius: 3)],
+                            ),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(getTranslated('items_in_your_order', context) ?? 'Items in your order',
+                                  style: textBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                              for (final item in widget.cartList)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('${item.name ?? ''}  × ${item.quantity ?? 1}',
+                                        maxLines: 2, overflow: TextOverflow.ellipsis, style: textRegular),
+                                    CartItemRatingInfo(cartModel: item),
+                                  ]),
+                                ),
+                            ]),
+                          ),
+
                         Padding(
                           padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                           child: ShippingDetailsWidget(
@@ -258,8 +285,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         ),
 
 
-                        if (Provider.of<AuthController>(context, listen: false).isLoggedIn())
-                          Padding(
+                        Padding(
                             padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                             child: CouponApplyWidget(
                               couponController: _controller,

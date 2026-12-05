@@ -73,7 +73,7 @@ class LatestProductWidget extends StatelessWidget {
                                   child: Container(
                                     width: ResponsiveHelper.isTab(context) ? 230 : 100,
                                     decoration: BoxDecoration(
-                                        color: Theme.of(context).colorScheme.error.withValues(alpha:0.4),
+                                        color: Theme.of(context).colorScheme.error.withValues(alpha:0.85),
                                         borderRadius: const BorderRadius.only(
                                           topLeft: Radius.circular(Dimensions.radiusSmall),
                                           topRight: Radius.circular(Dimensions.radiusSmall),

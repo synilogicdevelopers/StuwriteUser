@@ -27,6 +27,7 @@ class RefundRequestWidget extends StatefulWidget {
 class _RefundRequestWidgetState extends State<RefundRequestWidget> {
 
   final TextEditingController _refundReasonController = TextEditingController();
+  String _refundType = 'refund'; // refund | replacement | exchange
 
   @override
   void dispose() {
@@ -95,6 +96,22 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
+                // What the customer wants: Refund / Replacement / Exchange
+                Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall, 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(getTranslated('refund_type', context) ?? 'Refund type',
+                        style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                    Wrap(spacing: 8, children: [
+                      for (final type in const ['refund', 'replacement', 'exchange'])
+                        ChoiceChip(
+                          label: Text(getTranslated('refund_type_$type', context) ?? type),
+                          selected: _refundType == type,
+                          onSelected: (_) => setState(() => _refundType = type),
+                        ),
+                    ]),
+                  ]),
+                ),
+
                 Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                     child: Row(children: [
                       Text(getTranslated('refund_reason', context)!, style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color )),
@@ -115,7 +132,7 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                   if(reason.isEmpty) {
                     showCustomSnackBarWidget(getTranslated('reason_required', context)??'',  context,  snackBarType: SnackBarType.warning);
                   }else {
-                    refundController.refundRequest(widget.orderId, widget.orderDetailsId, refundController.refundInfoModel!.refund!.refundAmount,reason);
+                    refundController.refundRequest(widget.orderId, widget.orderDetailsId, refundController.refundInfoModel!.refund!.refundAmount,reason, refundType: _refundType);
                   }
                   },
                 )),

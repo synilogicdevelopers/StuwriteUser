@@ -80,7 +80,7 @@ class SliderProductWidget extends StatelessWidget {
                                     child: Container(
                                       width: constrains.maxWidth,
                                       decoration: BoxDecoration(
-                                          color: Theme.of(context).colorScheme.error.withValues(alpha:0.4),
+                                          color: Theme.of(context).colorScheme.error.withValues(alpha:0.85),
                                           borderRadius: const BorderRadius.only(
                                             topLeft: Radius.circular(Dimensions.radiusSmall),
                                             topRight: Radius.circular(Dimensions.radiusSmall),

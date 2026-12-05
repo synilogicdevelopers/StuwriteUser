@@ -86,7 +86,7 @@ class ProductWidget extends StatelessWidget {
                     child: Container(
                       width: boxConstraint.maxWidth,
                       decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4),
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.85),
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(Dimensions.radiusSmall),
                             topRight: Radius.circular(Dimensions.radiusSmall),

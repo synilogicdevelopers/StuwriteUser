@@ -54,6 +54,12 @@ class RazorpayPaymentController extends ChangeNotifier {
     try {
       _config = await RazorpayPaymentService.fetchCheckoutConfig(redirectLink);
 
+      // Credit / Debit card chosen at checkout: go straight to the (card only) Razorpay sheet.
+      if (_config!.isCardOption) {
+        await _openStandardCheckout();
+        return true;
+      }
+
       if (preferUpiPicker && installedUpiApps.isEmpty) {
         await fetchInstalledUpiApps();
       }
@@ -116,7 +122,9 @@ class RazorpayPaymentController extends ChangeNotifier {
           'contact': _config!.customerContact ?? '',
         },
         'theme': {'color': '#ff7529'},
+        ..._config!.restrictionOptions,
       };
+      debugPrint('Razorpay option=${_config!.paymentOption} restricted=${_config!.restrictionOptions.isNotEmpty}');
 
       _razorpay!.open(options);
     } catch (e) {

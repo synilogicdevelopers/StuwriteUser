@@ -122,3 +122,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
           weight: 600
+    # Multilingual fallback: Hindi (Devanagari) text in product descriptions, names, etc. must not
+    # depend on the phone having such a font. Used only for characters the main font does not have.
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/noto/NotoSansDevanagari.ttf

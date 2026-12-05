@@ -61,11 +61,11 @@ class RefundController with ChangeNotifier {
   }
 
 
-  Future<http.StreamedResponse> refundRequest(String orderId, int orderDetailsId, double? amount, String refundReason) async {
+  Future<http.StreamedResponse> refundRequest(String orderId, int orderDetailsId, double? amount, String refundReason, {String refundType = 'refund'}) async {
     setSelectedOrderDetailsId(orderDetailsId);
     _isLoading = true;
     notifyListeners();
-    http.StreamedResponse response = await refundServiceInterface.refundRequest(orderDetailsId, amount, refundReason,refundImage);
+    http.StreamedResponse response = await refundServiceInterface.refundRequest(orderDetailsId, amount, refundReason, refundImage, refundType: refundType);
     if (response.statusCode == 200) {
       Navigator.pop(Get.context!);
       showCustomSnackBarWidget(getTranslated('successfully_requested_for_refund', Get.context!), Get.context!, snackBarType: SnackBarType.success);

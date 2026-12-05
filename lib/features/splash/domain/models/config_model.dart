@@ -8,6 +8,9 @@ class ConfigModel {
   int? systemDefaultCurrency;
   bool? digitalPayment;
   bool? cashOnDelivery;
+  bool upiPayment = true;
+  bool creditCardPayment = true;
+  bool debitCardPayment = true;
   String? sellerRegistration;
   String? posActive;
   String? companyPhone;
@@ -57,6 +60,8 @@ class ConfigModel {
   OfflinePayment? offlinePayment;
   String? paymentMethodImagePath;
   String? refEarningStatus;
+  String? earnFromStuwriteLink;
+  List<SocialMediaLink>? socialMedia;
   String? activeTheme;
   List<PopularTags>? popularTags;
   int? guestCheckOut;
@@ -144,6 +149,8 @@ class ConfigModel {
         this.offlinePayment,
         this.paymentMethodImagePath,
         this.refEarningStatus,
+        this.earnFromStuwriteLink,
+        this.socialMedia,
         this.activeTheme,
         this.popularTags,
         this.guestCheckOut,
@@ -182,6 +189,9 @@ class ConfigModel {
     systemDefaultCurrency = json['system_default_currency'];
     digitalPayment = json['digital_payment'];
     cashOnDelivery = json['cash_on_delivery'];
+    upiPayment = json['upi_payment'] ?? true;
+    creditCardPayment = json['credit_card_payment'] ?? true;
+    debitCardPayment = json['debit_card_payment'] ?? true;
     sellerRegistration = json['seller_registration'];
     posActive = json['pos_active'];
     companyPhone = json['company_phone'].toString();
@@ -285,6 +295,10 @@ class ConfigModel {
     offlinePayment = json['offline_payment'] != null ? OfflinePayment.fromJson(json['offline_payment']) : null;
     paymentMethodImagePath = json['payment_method_image_path'];
     refEarningStatus = json['ref_earning_status'].toString();
+    earnFromStuwriteLink = json['earn_from_stuwrite_link']?.toString();
+    if (json['social_media'] is List) {
+      socialMedia = (json['social_media'] as List).map((e) => SocialMediaLink.fromJson(Map<String, dynamic>.from(e))).toList();
+    }
     activeTheme = json['active_theme'];
     //activeTheme = 'theme_lifestyle';
     if (json['popular_tags'] != null) {
@@ -374,6 +388,15 @@ class ConfigModel {
     systemGeneralFileUploadMaxSize = int.tryParse(json['system_general_file_upload_max_size'].toString());
   }
 
+}
+
+class SocialMediaLink {
+  final String name;
+  final String link;
+  SocialMediaLink({required this.name, required this.link});
+
+  factory SocialMediaLink.fromJson(Map<String, dynamic> json) =>
+      SocialMediaLink(name: (json['name'] ?? '').toString(), link: (json['link'] ?? '').toString());
 }
 
 class BaseUrls {

@@ -89,9 +89,17 @@ class ProductDetailsController extends ChangeNotifier {
     }
   }
 
-  bool isReviewSelected = false;
+  // 0 = Description, 1 = Specification, 2 = Seller / Manufacturer / Publisher, 3 = Reviews
+  int selectedDetailTab = 0;
+  bool get isReviewSelected => selectedDetailTab == 3;
+  void selectDetailTab(int tab, {bool isUpdate = true}){
+    selectedDetailTab = tab;
+    if(isUpdate) {
+      notifyListeners();
+    }
+  }
   void selectReviewSection(bool review, {bool isUpdate = true}){
-    isReviewSelected = review;
+    selectedDetailTab = review ? 3 : 0;
 
     if(isUpdate) {
       notifyListeners();

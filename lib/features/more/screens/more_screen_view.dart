@@ -14,6 +14,7 @@ import 'package:stuwrite_user/utill/images.dart';
 import 'package:stuwrite_user/features/more/widgets/profile_info_section_widget.dart';
 import 'package:stuwrite_user/features/more/widgets/more_horizontal_section_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import 'package:stuwrite_user/features/more/widgets/title_button_widget.dart';
 
 
@@ -51,12 +52,12 @@ class _MoreScreenState extends State<MoreScreen> {
         SliverAppBar(
           floating: true,
           elevation: 0,
-          expandedHeight: 160,
+          expandedHeight: 148,
           pinned: true,
           centerTitle: false,
           automaticallyImplyLeading: false,
           backgroundColor: Theme.of(context).highlightColor,
-          collapsedHeight: 160,
+          collapsedHeight: 148,
           flexibleSpace: const ProfileInfoSectionWidget()
         ),
 
@@ -66,9 +67,9 @@ class _MoreScreenState extends State<MoreScreen> {
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Padding(
                     padding: EdgeInsets.fromLTRB(
+                      16,
                       8,
-                      8,
-                      8,
+                      16,
                       0,
                     ),
                     child: MoreHorizontalSection(),
@@ -76,21 +77,19 @@ class _MoreScreenState extends State<MoreScreen> {
 
                   Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeDefault,
                       Dimensions.paddingSizeDefault,  Dimensions.paddingSizeDefault,0),
-                    child: Text(getTranslated('general', context)??'',
-                      style: textRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge,
-                          color: Theme.of(context).colorScheme.onPrimary), ),),
+                    child: _SectionTitle(title: getTranslated('general', context)??'')),
 
                   Consumer<SplashController>(
                       builder: (context, splashController, _) {
                         return Padding(padding:  const EdgeInsets.all(Dimensions.paddingSizeDefault),
                           child: Container(padding:  const EdgeInsets.all(Dimensions.paddingSizeSmall),
                             decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Dimensions.fontSizeExtraSmall),
-                                boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:.05),
-                                    blurRadius: 1, spreadRadius: 1, offset: const Offset(0,1))],
+                                borderRadius: BorderRadius.circular(22),
+                                boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.08),
+                                    blurRadius: 14, offset: const Offset(0,4))],
                                 color: Provider.of<ThemeController>(context).darkTheme ?
                                 Colors.white.withValues(alpha:.05) : Theme.of(context).cardColor),
-                            child: Column(children: [
+                            child: Column(children: _divided([
 
 
                               MenuButtonWidget(image: Images.trackOrderIcon, title: getTranslated('TRACK_ORDER', context),
@@ -128,6 +127,13 @@ class _MoreScreenState extends State<MoreScreen> {
                                     },
                                   ),
 
+
+                              if((splashController.configModel?.earnFromStuwriteLink ?? '').trim().isNotEmpty)
+                                MenuButtonWidget(image: Images.refIcon, title: getTranslated('earn_from_stuwrite', context),
+                                  onTap: () {
+                                    launchUrlString(splashController.configModel!.earnFromStuwriteLink!.trim(), mode: LaunchMode.externalApplication);
+                                  },
+                                ),
 
                               MenuButtonWidget(image: Images.category, title: getTranslated('CATEGORY', context),
                                 onTap: () {
@@ -169,7 +175,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                   RouterHelper.getBlogScreenRoute(action: RouteAction.push, url: splashController.configModel?.blogUrl ?? '');
                                 }
                               ),
-                            ]),
+                            ])),
                           ),
                         );
                       }
@@ -178,9 +184,7 @@ class _MoreScreenState extends State<MoreScreen> {
 
                   Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeDefault,
                     Dimensions.paddingSizeDefault,  Dimensions.paddingSizeDefault,0),
-                    child: Text(getTranslated('help_and_support', context)??'',
-                      style: textRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge,
-                        color: Theme.of(context).colorScheme.onPrimary))
+                    child: _SectionTitle(title: getTranslated('help_and_support', context)??'')
                   ),
 
 
@@ -188,14 +192,14 @@ class _MoreScreenState extends State<MoreScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.fontSizeExtraSmall),
-                          boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:.05),
-                              blurRadius: 1, spreadRadius: 1,offset: const Offset(0,1))],
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.08),
+                              blurRadius: 14, offset: const Offset(0,4))],
                           color: Provider.of<ThemeController>(context).darkTheme ?
                           Colors.white.withValues(alpha:.05) : Theme.of(context).cardColor),
                       child: Consumer<SplashController>(
                         builder: (context, splashController, _){
-                          return Column(children: [
+                          return Column(children: _divided([
 
                             singleVendor?const SizedBox():
                             MenuButtonWidget(image: Images.chats, title: getTranslated('inbox', context),
@@ -275,7 +279,7 @@ class _MoreScreenState extends State<MoreScreen> {
                               )
 
 
-                          ]);
+                          ]));
                         }
                     ))
                   ),
@@ -297,6 +301,43 @@ class _MoreScreenState extends State<MoreScreen> {
                     },
                   ),
 
+                  Builder(builder: (context) {
+                    final links = (Provider.of<SplashController>(context).configModel?.socialMedia ?? [])
+                        .where((e) => e.link.trim().isNotEmpty).toList();
+                    if (links.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+                      child: Column(children: [
+                        Text(getTranslated('follow_us_on', context) ?? 'Follow Us On',
+                          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: Dimensions.paddingSizeSmall),
+                        Wrap(spacing: 12, runSpacing: 8, alignment: WrapAlignment.center, children: links.map((e) {
+                          final n = e.name.toLowerCase();
+                          final IconData icon = n.contains('facebook') ? Icons.facebook
+                              : n.contains('instagram') ? Icons.camera_alt_rounded
+                              : n.contains('youtube') ? Icons.play_circle_fill_rounded
+                              : n.contains('twitter') ? Icons.alternate_email
+                              : n.contains('linkedin') ? Icons.business_center_rounded
+                              : n.contains('pinterest') ? Icons.push_pin_rounded
+                              : Icons.link_rounded;
+                          final Color color = n.contains('facebook') ? const Color(0xFF1877F2)
+                              : n.contains('instagram') ? const Color(0xFFE1306C)
+                              : n.contains('youtube') ? const Color(0xFFFF0000)
+                              : n.contains('twitter') ? const Color(0xFF1DA1F2)
+                              : n.contains('linkedin') ? const Color(0xFF0A66C2)
+                              : n.contains('pinterest') ? const Color(0xFFE60023)
+                              : Theme.of(context).primaryColor;
+                          return InkWell(
+                            onTap: () => launchUrlString(e.link.trim(), mode: LaunchMode.externalApplication),
+                            borderRadius: BorderRadius.circular(22),
+                            child: CircleAvatar(radius: 22, backgroundColor: color.withValues(alpha: 0.12),
+                              child: Icon(icon, color: color, size: 24)),
+                          );
+                        }).toList()),
+                      ]),
+                    );
+                  }),
+
                   Padding(
                     padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -317,6 +358,19 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 
 
+  /// Redesign: puts a thin divider between the menu rows (skips empty placeholders and the page list).
+  List<Widget> _divided(List<Widget> items) {
+    final List<Widget> visible = items.where((w) => !(w is SizedBox && w.child == null)).toList();
+    final List<Widget> out = [];
+    for (int i = 0; i < visible.length; i++) {
+      out.add(visible[i]);
+      if (i < visible.length - 1 && visible[i] is! ListView) {
+        out.add(Divider(height: 1, thickness: 1, indent: 70, endIndent: 14, color: Provider.of<ThemeController>(context).darkTheme ? Colors.white.withValues(alpha:.08) : const Color(0xFFE3E9F5)));
+      }
+    }
+    return out;
+  }
+
   BusinessPageModel? getPageBySlug(String slug, List<BusinessPageModel>? pagesList) {
     BusinessPageModel? pageModel;
     if(pagesList != null && pagesList.isNotEmpty){
@@ -329,4 +383,25 @@ class _MoreScreenState extends State<MoreScreen> {
     return pageModel;
   }
 
+}
+
+
+/// Redesign: "General" / "Help & Support" heading - accent bar, bold title and a thin line.
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  const _SectionTitle({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = Theme.of(context).primaryColor;
+    final bool dark = Provider.of<ThemeController>(context).darkTheme;
+    final Color textColor = dark ? Theme.of(context).colorScheme.secondaryContainer : accent;
+    return Row(children: [
+      Container(width: 5, height: 26, decoration: BoxDecoration(color: textColor, borderRadius: BorderRadius.circular(3))),
+      const SizedBox(width: 12),
+      Text(title, style: textBold.copyWith(fontSize: 22, color: textColor)),
+      const SizedBox(width: 14),
+      Expanded(child: Divider(height: 1, thickness: 1, color: textColor.withValues(alpha:.18))),
+    ]);
+  }
 }

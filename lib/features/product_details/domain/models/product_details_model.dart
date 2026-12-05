@@ -55,6 +55,11 @@ class ProductDetailsModel {
   int? _multiplyQty;
   String? _code;
   int? _reviewsCount;
+  bool _isBook = false;
+  List<Map<String, String>> _specification = [];
+  String? _manufacturerName;
+  String? _publisherName;
+  String? _sellerExtraDetails;
   String? _averageReview;
   List<Reviews>? _reviews;
   Seller? _seller;
@@ -388,6 +393,15 @@ class ProductDetailsModel {
   int? get multiplyQty => _multiplyQty;
   String? get code => _code;
   int? get reviewsCount => _reviewsCount;
+  bool get isBook => _isBook;
+  List<Map<String, String>> get specification => _specification;
+  String? get manufacturerName => _manufacturerName;
+  String? get publisherName => _publisherName;
+  String? get sellerExtraDetails => _sellerExtraDetails;
+  bool get hasSellerInfo =>
+      (_manufacturerName ?? '').trim().isNotEmpty ||
+      (_publisherName ?? '').trim().isNotEmpty ||
+      (_sellerExtraDetails ?? '').trim().isNotEmpty;
   String? get averageReview => _averageReview;
   List<Reviews>? get reviews => _reviews;
   Seller? get seller => _seller;
@@ -518,6 +532,17 @@ class ProductDetailsModel {
     }else{
       _reviewsCount = 0;
     }
+    _isBook = json['is_book']?.toString() == '1' || json['is_book'] == true;
+    if (json['specification'] is List) {
+      _specification = (json['specification'] as List)
+          .whereType<Map>()
+          .map((e) => <String, String>{'key': '${e['key'] ?? ''}', 'value': '${e['value'] ?? ''}'})
+          .where((e) => e['key']!.isNotEmpty && e['value']!.isNotEmpty)
+          .toList();
+    }
+    _manufacturerName = json['manufacturer_name']?.toString();
+    _publisherName = json['publisher_name']?.toString();
+    _sellerExtraDetails = json['seller_extra_details']?.toString();
 
     _averageReview = json['average_review'].toString();
     if (json['reviews'] != null) {

@@ -8,6 +8,7 @@ import 'package:stuwrite_user/utill/images.dart';
 import 'package:stuwrite_user/common/basewidget/no_internet_screen_widget.dart';
 import 'package:stuwrite_user/features/coupon/widgets/coupon_item_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:stuwrite_user/features/auth/controllers/auth_controller.dart';
 
 class CouponBottomSheetWidget extends StatefulWidget {
   final double orderAmount;
@@ -85,6 +86,8 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
                               borderSide: BorderSide(color: Theme.of(context).primaryColor.withValues(alpha:.125), width:  0.125)))))),
                   ]))),
 
+              // The list of available promos needs a login; guests can still type a code in the box above.
+              if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) ...[
               Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                 child: Text('${getTranslated('available_promo', context)}',
                     style: textBold.copyWith(fontSize: Dimensions.fontSizeLarge))),
@@ -108,6 +111,7 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
                 ),
               ) : const NoInternetOrDataScreenWidget(isNoInternet: false) :
               const Expanded(child: Center(child: CircularProgressIndicator())),
+              ],
 
             ]),
           );

@@ -21,7 +21,7 @@ class RefundRepository implements RefundRepositoryInterface{
 
 
   @override
-  Future<http.StreamedResponse> refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file) async {
+  Future<http.StreamedResponse> refundRequest(int? orderDetailsId, double? amount, String refundReason, List<XFile?> file, {String refundType = 'refund'}) async {
     http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}${AppConstants.refundRequestUri}'));
     request.headers.addAll(<String,String>{'Authorization': 'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'});
     for(int i=0; i<file.length;i++){
@@ -33,7 +33,8 @@ class RefundRepository implements RefundRepositoryInterface{
     fields.addAll(<String, String>{
       'order_details_id': orderDetailsId.toString(),
       'amount': amount.toString(),
-      'refund_reason':refundReason
+      'refund_reason':refundReason,
+      'refund_type': refundType,
     });
     request.fields.addAll(fields);
     http.StreamedResponse response = await request.send();

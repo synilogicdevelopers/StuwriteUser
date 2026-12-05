@@ -122,7 +122,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
       String? couponDiscount,
       String? paymentMethod,
       bool? isCheckCreateAccount,
-      String? password
+      String? password,
+      [String? paymentOption]
       ) async {
 
     try {
@@ -136,6 +137,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface{
         "coupon_discount": couponDiscount,
         "payment_platform" : "app",
         "payment_method" : paymentMethod,
+        if (paymentOption != null && paymentOption.isNotEmpty) "payment_option" : paymentOption,
         "callback" : null,
         "payment_request_from" : "app",
         'guest_id' : Provider.of<AuthController>(Get.context!, listen: false).getGuestToken(),

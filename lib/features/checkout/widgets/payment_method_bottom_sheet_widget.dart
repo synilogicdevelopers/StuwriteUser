@@ -15,6 +15,7 @@ import 'package:stuwrite_user/utill/dimensions.dart';
 import 'package:stuwrite_user/utill/images.dart';
 import 'package:stuwrite_user/common/basewidget/custom_button_widget.dart';
 import 'package:stuwrite_user/features/checkout/widgets/custom_check_box_widget.dart';
+import 'package:stuwrite_user/features/checkout/widgets/payment_option_tile_widget.dart';
 import 'package:provider/provider.dart';
 
 class PaymentMethodBottomSheetWidget extends StatefulWidget {
@@ -43,6 +44,7 @@ class PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomSheet
 
     final ConfigModel? configModel = Provider.of<SplashController>(context, listen: false).configModel;
     final bool isLtr = Provider.of<LocalizationController>(context, listen: false).isLtr;
+    final List<Widget> onlineEntries = _onlinePaymentEntries(context);
 
     return Consumer<CheckoutController>(
       builder: (context, checkoutController, _) {
@@ -122,11 +124,11 @@ class PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomSheet
                             ChangeAmountWidget(changeAmountTextController: changeAmountTextController),
 
 
-                            if((configModel?.digitalPayment ?? false) && (configModel?.paymentMethods?.isNotEmpty ?? false) && !checkoutController.isCODChecked)
+                            if((configModel?.digitalPayment ?? false) && onlineEntries.isNotEmpty && !checkoutController.isCODChecked)
                               SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                            if((configModel?.digitalPayment ?? false) && (configModel?.paymentMethods?.isNotEmpty ?? false))
+                            if((configModel?.digitalPayment ?? false) && onlineEntries.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                               decoration: BoxDecoration(
@@ -138,7 +140,7 @@ class PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomSheet
 
                               child: Column(
                                 children: [
-                                  if((configModel?.digitalPayment ?? false) && (configModel?.paymentMethods?.isNotEmpty ?? false))
+                                  if((configModel?.digitalPayment ?? false) && onlineEntries.isNotEmpty)
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
                                       child: Row(
@@ -149,32 +151,18 @@ class PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomSheet
                                       ),
                                     ),
 
-                                  if((configModel?.digitalPayment ?? false) && (configModel?.paymentMethods?.isNotEmpty ?? false))
-                                    Consumer<SplashController>(builder: (context, configProvider,_) {
-                                      return ListView.separated(
-                                        padding: EdgeInsets.zero,
-                                        itemCount: configProvider.configModel?.paymentMethods?.length??0,
-                                        shrinkWrap: true,
-                                        physics: const NeverScrollableScrollPhysics(),
-                                        itemBuilder: (context, index){
-                                          return  CustomCheckBoxWidget(index: index,
-                                            padding: 0,
-                                            icon: '${configProvider.configModel?.paymentMethodImagePath}/'
-                                                '${configProvider.configModel?.paymentMethods?[index].additionalDatas?.gatewayImage??''}',
-                                            name: configProvider.configModel!.paymentMethods![index].keyName!,
-                                            title: configProvider.configModel!.paymentMethods![index].additionalDatas?.gatewayTitle??'',
-                                          );
-                                        },
-                                        separatorBuilder: (context, index) {
-                                          return SizedBox(height: Dimensions.paddingSizeSmall);
-                                        },
-                                      );
-                                    }),
+                                  if((configModel?.digitalPayment ?? false) && onlineEntries.isNotEmpty)
+                                    Column(children: [
+                                      for (int i = 0; i < onlineEntries.length; i++) ...[
+                                        if (i > 0) SizedBox(height: Dimensions.paddingSizeSmall),
+                                        onlineEntries[i],
+                                      ],
+                                    ]),
                                 ],
                               ),
                             ),
 
-                            if((configModel?.digitalPayment ?? false) && (configModel?.paymentMethods?.isNotEmpty ?? false))
+                            if((configModel?.digitalPayment ?? false) && onlineEntries.isNotEmpty)
                             SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -294,9 +282,46 @@ bool _isPaymentMethodsAvailable(BuildContext context, List<OfflineMethods>? offl
 
   bool isCashOnDeliveryOn = configModel?.cashOnDelivery ?? false;
   bool isWalletOn = configModel?.walletStatus == 1 && Provider.of<AuthController>(context, listen: false).isLoggedIn();
-  bool isOnlinePaymentMethodsOn = configModel?.paymentMethods?.isNotEmpty ?? false;
+  bool isOnlinePaymentMethodsOn = _onlinePaymentEntries(context).isNotEmpty;
   bool isOfflinePaymentMethodsOn = offlineMethods?.isNotEmpty ?? false;
 
   return isCashOnDeliveryOn || isWalletOn || isOnlinePaymentMethodsOn || isOfflinePaymentMethodsOn;
 }
 
+
+
+/// Online payment rows. The Razorpay gateway is shown as separate UPI / Credit Card / Debit Card
+/// options (each controlled by its own admin toggle); every other gateway is listed as before.
+List<Widget> _onlinePaymentEntries(BuildContext context) {
+  final ConfigModel? configModel = Provider.of<SplashController>(context, listen: false).configModel;
+  final List<Widget> entries = [];
+  final methods = configModel?.paymentMethods ?? [];
+  for (int i = 0; i < methods.length; i++) {
+    final method = methods[i];
+    if (method.keyName == 'razor_pay') {
+      if (configModel?.upiPayment ?? true) {
+        entries.add(PaymentOptionTileWidget(gatewayIndex: i, gatewayName: method.keyName!, option: 'upi',
+            title: getTranslated('upi', context) ?? 'UPI',
+            subtitle: getTranslated('upi_apps_subtitle', context) ?? 'Google Pay, PhonePe, Paytm and any UPI app'));
+      }
+      if (configModel?.creditCardPayment ?? true) {
+        entries.add(PaymentOptionTileWidget(gatewayIndex: i, gatewayName: method.keyName!, option: 'credit_card',
+            title: getTranslated('credit_card', context) ?? 'Credit Card',
+            subtitle: getTranslated('card_networks_subtitle', context) ?? 'Visa, Mastercard, RuPay and more'));
+      }
+      if (configModel?.debitCardPayment ?? true) {
+        entries.add(PaymentOptionTileWidget(gatewayIndex: i, gatewayName: method.keyName!, option: 'debit_card',
+            title: getTranslated('debit_card', context) ?? 'Debit Card',
+            subtitle: getTranslated('card_networks_subtitle', context) ?? 'Visa, Mastercard, RuPay and more'));
+      }
+    } else {
+      entries.add(CustomCheckBoxWidget(index: i,
+        padding: 0,
+        icon: '${configModel?.paymentMethodImagePath}/${method.additionalDatas?.gatewayImage ?? ''}',
+        name: method.keyName!,
+        title: method.additionalDatas?.gatewayTitle ?? '',
+      ));
+    }
+  }
+  return entries;
+}

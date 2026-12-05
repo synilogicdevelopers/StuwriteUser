@@ -117,6 +117,15 @@ class ProductImageWidget extends StatelessWidget {
                         ),
                       ),
 
+                      // Point 17: red "Out of Stock" tag on the main image (bottom-left so it never overlaps the top-left discount tag) for physical products with no stock.
+                      if((productModel!.currentStock ?? 0) == 0 && productModel!.productType == 'physical')
+                        Positioned(bottom: 14, left: 16,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 4),
+                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.error, borderRadius: BorderRadius.circular(6)),
+                            child: Text(getTranslated('out_of_stock', context) ?? 'Out of Stock',
+                                style: textMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)))),
+
                       Positioned(top: 16, right: 16,
                           child: Column(children: [
 

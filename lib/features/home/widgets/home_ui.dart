@@ -361,12 +361,12 @@ class _HomeProductCardState extends State<HomeProductCard> {
     width: _actionWidth, height: _actionHeight, alignment: Alignment.center,
     padding: const EdgeInsets.symmetric(horizontal: 4),
     decoration: BoxDecoration(
-      color: HomeUi.muted(context).withValues(alpha: .14),
+      color: const Color(0xFFFF4040).withValues(alpha: .12),
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: HomeUi.muted(context).withValues(alpha: .35), width: 1),
+      border: Border.all(color: const Color(0xFFFF4040).withValues(alpha: .55), width: 1),
     ),
     child: Text(getTranslated('out_of_stock', context) ?? 'Out of Stock', textAlign: TextAlign.center, maxLines: 2,
-      style: textMedium.copyWith(fontSize: 10, height: 1.15, color: HomeUi.muted(context))),
+      style: textMedium.copyWith(fontSize: 10, height: 1.15, color: const Color(0xFFFF4040))),
   );
 
   Widget _addButton() => GestureDetector(
@@ -418,7 +418,7 @@ class _CornerBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color navy = Theme.of(context).primaryColor;
     final List<Color> colors = grey
-      ? [const Color(0xFF5F6B7A), const Color(0xFF8793A3)]
+      ? [const Color(0xFFFF4040), const Color(0xFFFF6B6B)]
       : [navy, Color.lerp(navy, HomeUi.accentBlue, .65)!];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -12,6 +12,7 @@ import 'package:stuwrite_user/features/product_details/widgets/promise_widget.da
 import 'package:stuwrite_user/features/product_details/widgets/related_product_widget.dart';
 import 'package:stuwrite_user/features/product_details/widgets/review_and_specification_widget.dart';
 import 'package:stuwrite_user/features/product_details/widgets/shop_info_widget.dart';
+import 'package:stuwrite_user/features/product_details/widgets/product_spec_table_widget.dart';
 import 'package:stuwrite_user/features/product_details/widgets/youtube_video_widget.dart';
 import 'package:stuwrite_user/features/review/controllers/review_controller.dart';
 import 'package:stuwrite_user/common/basewidget/custom_app_bar_widget.dart';
@@ -227,13 +228,66 @@ class _ProductDetailsState extends State<ProductDetails> {
                       )),
                     ) : const SizedBox(),
 
+                    // Books only: return policy note required by the client.
+                    if (details.productDetailsModel?.isBook == true)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(Dimensions.homePagePadding, Dimensions.paddingSizeSmall, Dimensions.homePagePadding, 0),
+                        child: Container(
+                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF4E0),
+                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                            border: Border.all(color: const Color(0xFFFFD58A)),
+                          ),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Icon(Icons.info_outline, size: 18, color: Color(0xFF8A5A00)),
+                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                            Expanded(child: Text(
+                              getTranslated('book_return_tagline', context) ??
+                                  'Return Is Not Acceptable After Remove The Seal Of The Pages Of Books Only Not The Cover And Index Of The Books',
+                              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: const Color(0xFF5C3B00)),
+                            )),
+                          ]),
+                        ),
+                      ),
+
                     ReviewAndSpecificationSectionWidget(
                       averageReview: double.tryParse(details.productDetailsModel?.averageReview ?? '0'),
+                      showSellerInfo: details.productDetailsModel?.hasSellerInfo == true,
                     ),
 
                     details.isReviewSelected?
                     Column(children: [
                       ReviewSection(details: details),
+                      _ProductDetailsProductListWidget(scrollController: scrollController),
+                    ]):
+
+                    details.selectedDetailTab == 1 ?
+                    Column(children: [
+                      ProductSpecTableWidget(
+                        showEmptyMessage: true,
+                        rows: (details.productDetailsModel?.specification ?? [])
+                            .map((e) => MapEntry(e['key'] ?? '', e['value'] ?? '')).toList(),
+                      ),
+                      _ProductDetailsProductListWidget(scrollController: scrollController),
+                    ]):
+
+                    (details.selectedDetailTab == 2 && details.productDetailsModel?.hasSellerInfo == true) ?
+                    Column(children: [
+                      ProductSpecTableWidget(
+                        rows: [
+                          if ((details.productDetailsModel?.manufacturerName ?? '').trim().isNotEmpty)
+                            MapEntry(getTranslated('manufacturer', context) ?? 'Manufacturer', details.productDetailsModel!.manufacturerName!.trim()),
+                          if ((details.productDetailsModel?.publisherName ?? '').trim().isNotEmpty)
+                            MapEntry(getTranslated('publisher', context) ?? 'Publisher', details.productDetailsModel!.publisherName!.trim()),
+                          if ((details.productDetailsModel?.sellerExtraDetails ?? '').trim().isNotEmpty)
+                            MapEntry(getTranslated('other_seller_details', context) ?? 'Other seller details', details.productDetailsModel!.sellerExtraDetails!.trim()),
+                        ],
+                      ),
+                      (details.productDetailsModel != null) ?
+                      ShopInfoWidget(sellerId: details.productDetailsModel!.addedBy == 'seller'? details.productDetailsModel!.seller!.shop!.slug!.toString()
+                        : Provider.of<SplashController>(context, listen: false).configModel!.inHouseShop!.slug!
+                      ) : const SizedBox.shrink(),
                       _ProductDetailsProductListWidget(scrollController: scrollController),
                     ]):
 

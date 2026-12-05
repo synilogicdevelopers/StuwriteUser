@@ -63,6 +63,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
 
   final GlobalKey<FormState> _addressFormKey = GlobalKey();
 
+  // The address text is filled in by the map/location code when the screen opens, which counts as "interaction"
+  // for the field's auto-validation. Only report "required" after the user has tried to save.
+  bool _submitAttempted = false;
+
   @override
   void initState() {
     super.initState();
@@ -341,7 +345,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                             required: true,
                             nextFocus: _cityNode,
                             controller: locationController.locationController,
-                            validator: (value)=> ValidateCheck.validateEmptyText(value, "address_is_required"),
+                            validator: (value)=> _submitAttempted ? ValidateCheck.validateEmptyText(value, "address_is_required") : null,
 
 
                           ),
@@ -520,6 +524,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                               buttonText: widget.isEnableUpdate ? getTranslated('update_address', context) : getTranslated('save_location', context),
                               onTap: locationController.loading ? null : () {
 
+                                _submitAttempted = true;
                                 if(_addressFormKey.currentState?.validate() ?? false) {
                                   AddressModel addressModel = AddressModel(
                                     addressType: addressController.addressTypeList[addressController.selectAddressIndex].title,

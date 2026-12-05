@@ -55,6 +55,9 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
   }
 
 
+  // Point 17: a physical product with zero stock is out of stock (same rule as the home cards).
+  bool get _outOfStock => widget.product != null && (widget.product!.currentStock ?? 0) == 0 && widget.product!.productType == 'physical';
+
   @override
   Widget build(BuildContext context) {
     return Container(height: 70,
@@ -89,7 +92,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
               ))])),
         const SizedBox(width: Dimensions.paddingSizeDefaultAddress),
 
-        Expanded(child: InkWell(onTap: () {
+        Expanded(child: InkWell(onTap: _outOfStock ? null : () {
             if(vacationIsOn || temporaryClose ) {
               showCustomSnackBarWidget(getTranslated('this_shop_is_close_now', context), context, snackBarType: SnackBarType.error);
             }else{
@@ -104,8 +107,8 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
             margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
             alignment: Alignment.center,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),
-              color: Theme.of(context).primaryColor),
-            child: Text(getTranslated('add_to_cart', context)!,
+              color: _outOfStock ? Theme.of(context).hintColor : Theme.of(context).primaryColor),
+            child: Text(getTranslated(_outOfStock ? 'out_of_stock' : 'add_to_cart', context)!,
               style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
                   color: Colors.white),),
           ),

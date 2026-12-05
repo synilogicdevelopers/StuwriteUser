@@ -258,7 +258,9 @@ Future<String?> initDynamicLinks() async {
 
       Future.delayed(const Duration(milliseconds: 300), () {
         if (navigatorKey.currentContext != null) {
-          // navigatorKey.currentContext!.go(uri.path);
+          // Keep the query string too (e.g. referral_code). go() replaces the stack, so no duplicate screens.
+          final String target = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+          if (target.isNotEmpty) navigatorKey.currentContext!.go(target);
         }
       });
     }

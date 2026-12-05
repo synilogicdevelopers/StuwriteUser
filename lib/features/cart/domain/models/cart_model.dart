@@ -32,6 +32,7 @@ class CartModel {
   String? shippingType;
   int? minimumOrderQuantity;
   ProductInfo? productInfo;
+  String? sellerShopName;
   String? productType;
   String? slug;
   double? minimumOrderAmountInfo;
@@ -131,6 +132,7 @@ class CartModel {
       shippingType = json['shipping_type'];
     }
     productInfo = json['product'] != null ? ProductInfo.fromJson(json['product']) : null;
+    sellerShopName = json['seller_shop_name']?.toString();
     productType = json['product_type'];
     slug = json['slug'];
     if(json['minimum_order_amount_info'] != null){
@@ -200,6 +202,7 @@ class CartModel {
     data['shipping_type'] = shippingType;
     data['minimum_order_quantity'] = minimumOrderQuantity;
     if (productInfo != null) data['product'] = productInfo!.toJson();
+    data['seller_shop_name'] = sellerShopName;
     data['product_type'] = productType;
     data['slug'] = slug;
     data['minimum_order_amount_info'] = minimumOrderAmountInfo;
@@ -225,6 +228,11 @@ class ProductInfo {
   int? minimumOrderQty;
   int? totalCurrentStock;
   ImageFullUrl? thumbnailFullUrl;
+  double averageReview = 0;
+  int reviewsCount = 0;
+  String? brandName;
+  List<String> publishingHouseNames = [];
+  List<String> authorNames = [];
 
   ProductInfo({ this.minimumOrderQty, this.totalCurrentStock});
 
@@ -237,6 +245,11 @@ class ProductInfo {
       }
     }
     totalCurrentStock = json['total_current_stock'];
+    averageReview = double.tryParse(json['average_review']?.toString() ?? '') ?? 0;
+    reviewsCount = int.tryParse(json['reviews_count']?.toString() ?? '') ?? 0;
+    brandName = json['brand_name']?.toString();
+    publishingHouseNames = (json['publishing_house_names'] is List) ? List<String>.from((json['publishing_house_names'] as List).map((e) => e.toString())) : [];
+    authorNames = (json['author_names'] is List) ? List<String>.from((json['author_names'] as List).map((e) => e.toString())) : [];
     thumbnailFullUrl = json['thumbnail_full_url'] != null
         ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
         : null;
@@ -246,6 +259,11 @@ class ProductInfo {
     final data = <String, dynamic>{};
     data['minimum_order_qty'] = minimumOrderQty;
     data['total_current_stock'] = totalCurrentStock;
+    data['average_review'] = averageReview;
+    data['reviews_count'] = reviewsCount;
+    data['brand_name'] = brandName;
+    data['publishing_house_names'] = publishingHouseNames;
+    data['author_names'] = authorNames;
     if (thumbnailFullUrl != null) data['thumbnail_full_url'] = thumbnailFullUrl!.toJson();
     return data;
   }

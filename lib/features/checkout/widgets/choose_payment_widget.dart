@@ -66,6 +66,20 @@ class ChoosePaymentWidget extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SizedBox(height: Dimensions.paddingSizeDefault),
 
+                      (orderProvider.paymentMethodIndex != -1 && orderProvider.selectedPaymentOption.isNotEmpty)?
+                      Row(children: [
+                        Icon(orderProvider.selectedPaymentOption == 'upi' ? Icons.account_balance_wallet_outlined : Icons.credit_card,
+                            size: 22, color: Theme.of(context).primaryColor),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                          child: Text(
+                            orderProvider.selectedPaymentOption == 'upi' ? (getTranslated('upi', context) ?? 'UPI')
+                                : orderProvider.selectedPaymentOption == 'credit_card' ? (getTranslated('credit_card', context) ?? 'Credit Card')
+                                : (getTranslated('debit_card', context) ?? 'Debit Card'),
+                            style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                          ),
+                        ),
+                      ],) :
                       (orderProvider.paymentMethodIndex != -1)?
                       Row(children: [
                         SizedBox(

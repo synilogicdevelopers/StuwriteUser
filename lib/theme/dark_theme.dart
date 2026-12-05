@@ -8,6 +8,7 @@ Color _secondaryColor = ColorResources.colorPrimaryVariant;
 
 ThemeData dark = ThemeData(
   fontFamily: 'TitilliumWeb',
+  fontFamilyFallback: const ['NotoSansDevanagari'],
   primaryColor: _primaryColor,
   brightness: Brightness.dark,
   highlightColor: const Color(0xFF252525),

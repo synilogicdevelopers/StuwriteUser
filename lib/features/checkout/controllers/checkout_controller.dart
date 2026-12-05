@@ -142,6 +142,7 @@ class CheckoutController with ChangeNotifier {
 
   void resetPaymentMethod(){
     _paymentMethodIndex = -1;
+    selectedPaymentOption = '';
     isCODChecked = false;
     isWalletChecked = false;
     isOfflineChecked = false;
@@ -178,17 +179,20 @@ class CheckoutController with ChangeNotifier {
       isCODChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
+      selectedPaymentOption = '';
       setOfflinePaymentMethodSelectedIndex(0);
     }else if(type == 'cod'){
       isCODChecked = !isCODChecked;
       isOfflineChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
+      selectedPaymentOption = '';
     }else if(type == 'wallet'){
       isWalletChecked = !isWalletChecked;
       isOfflineChecked = false;
       isCODChecked = false;
       _paymentMethodIndex = -1;
+      selectedPaymentOption = '';
     }
 
     if(notify) {
@@ -200,9 +204,14 @@ class CheckoutController with ChangeNotifier {
 
   String selectedDigitalPaymentMethodName = '';
 
-  void setDigitalPaymentMethodName(int index, String name) {
+  /// '' for a normal gateway, or 'upi' / 'credit_card' / 'debit_card' when one of the
+  /// separate Razorpay options is picked (sent to the server so the popup is restricted).
+  String selectedPaymentOption = '';
+
+  void setDigitalPaymentMethodName(int index, String name, {String option = ''}) {
     _paymentMethodIndex = index;
     selectedDigitalPaymentMethodName = name;
+    selectedPaymentOption = option;
     isCODChecked = false;
     isWalletChecked = false;
     isOfflineChecked = false;
@@ -264,11 +273,11 @@ class CheckoutController with ChangeNotifier {
     String? addressId, String? billingAddressId,
     String? couponCode,
     String? couponDiscount,
-    String? paymentMethod}) async {
+    String? paymentMethod, String? paymentOption}) async {
     _isLoading =true;
     notifyListeners();
 
-    ApiResponseModel apiResponse = await checkoutServiceInterface.digitalPaymentPlaceOrder(orderNote, customerId, addressId, billingAddressId, couponCode, couponDiscount, paymentMethod, _isCheckCreateAccount, passwordController.text.trim());
+    ApiResponseModel apiResponse = await checkoutServiceInterface.digitalPaymentPlaceOrder(orderNote, customerId, addressId, billingAddressId, couponCode, couponDiscount, paymentMethod, _isCheckCreateAccount, passwordController.text.trim(), paymentOption);
 
     if (apiResponse.response != null && apiResponse.response?.statusCode == 200) {
       _addressIndex = null;
