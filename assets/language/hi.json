@@ -1023,5 +1023,15 @@
   "credit_card": "क्रेडिट कार्ड",
   "debit_card": "डेबिट कार्ड",
   "upi_apps_subtitle": "Google Pay, PhonePe, Paytm और कोई भी UPI ऐप",
-  "card_networks_subtitle": "Visa, Mastercard, RuPay और अन्य"
+  "card_networks_subtitle": "Visa, Mastercard, RuPay और अन्य",
+  "tax_included": "टैक्स (शामिल)",
+  "reason_for_request": "अनुरोध का कारण",
+  "refund_reason_hint": "बताएं कि इस आइटम में क्या समस्या है",
+  "sign_in_to_your_account": "अपने खाते में साइन इन करें",
+  "sign_in_benefits": "ऑर्डर ट्रैक करें, पते सेव करें और अपनी विशलिस्ट रखें",
+  "explore_and_grab": "देखें और पाएं",
+  "the_best_deals": "सबसे अच्छे ऑफ़र",
+  "up_to": "अधिकतम",
+  "off_on_stationery_and_books": "छूट स्टेशनरी और किताबों पर",
+  "see_all_products": "सभी उत्पाद देखें"
 }

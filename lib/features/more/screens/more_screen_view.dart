@@ -285,30 +285,26 @@ class _MoreScreenState extends State<MoreScreen> {
                   ),
 
 
-                  ListTile(
-                    leading: SizedBox(width: 30, child: Image.asset(Images.logOut, color: Theme.of(context).primaryColor,)),
-                    title: Text(!authController.isLoggedIn() ? getTranslated('sign_in', context)! : getTranslated('sign_out', context)!,
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge)
-                    ),
-                    onTap: (){
-                      if(!authController.isLoggedIn()){
-                        RouterHelper.getLoginRoute(action: RouteAction.push, fromPage: '${RouterHelper.dashboardScreen}?page=more');
-                      } else {
-                        showModalBottomSheet(backgroundColor: Colors.transparent,
-                          context: context, builder: (_)=>  const LogoutCustomBottomSheetWidget()
-                        );
-                      }
-                    },
+                  // Guests: a sign-in card with a short benefit line and a full-width button.
+                  // Logged-in users: a matching card row for Sign Out.
+                  Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+                    child: !authController.isLoggedIn()
+                        ? _GuestSignInCard(onTap: () => RouterHelper.getLoginRoute(action: RouteAction.push, fromPage: '${RouterHelper.dashboardScreen}?page=more'))
+                        : _SignOutRow(onTap: () => showModalBottomSheet(backgroundColor: Colors.transparent,
+                            context: context, builder: (_) => const LogoutCustomBottomSheetWidget())),
                   ),
 
                   Builder(builder: (context) {
                     final links = (Provider.of<SplashController>(context).configModel?.socialMedia ?? [])
-                        .where((e) => e.link.trim().isNotEmpty).toList();
+                        // Only Facebook, Instagram, YouTube and Twitter are shown in "Follow Us On".
+                        .where((e) => e.link.trim().isNotEmpty
+                            && ['facebook', 'instagram', 'youtube', 'twitter'].any((k) => e.name.toLowerCase().contains(k))).toList();
                     if (links.isEmpty) return const SizedBox.shrink();
+                    // Full width so the title and the icon row are centred on the screen.
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                      child: Column(children: [
-                        Text(getTranslated('follow_us_on', context) ?? 'Follow Us On',
+                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
+                      child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Text(getTranslated('follow_us_on', context) ?? 'Follow Us On', textAlign: TextAlign.center,
                           style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w600)),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
                         Wrap(spacing: 12, runSpacing: 8, alignment: WrapAlignment.center, children: links.map((e) {
@@ -334,7 +330,7 @@ class _MoreScreenState extends State<MoreScreen> {
                               child: Icon(icon, color: color, size: 24)),
                           );
                         }).toList()),
-                      ]),
+                      ])),
                     );
                   }),
 
@@ -403,5 +399,85 @@ class _SectionTitle extends StatelessWidget {
       const SizedBox(width: 14),
       Expanded(child: Divider(height: 1, thickness: 1, color: textColor.withValues(alpha:.18))),
     ]);
+  }
+}
+
+
+/// Guest sign-in card: icon, title, benefit line and a full-width primary button.
+class _GuestSignInCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _GuestSignInCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).primaryColor;
+    final bool dark = Provider.of<ThemeController>(context).darkTheme;
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: dark ? Colors.white.withValues(alpha: .06) : Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: primary.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 4))],
+      ),
+      child: Column(children: [
+        Row(children: [
+          Container(width: 48, height: 48,
+            decoration: BoxDecoration(color: primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
+            child: Icon(Icons.person_outline_rounded, color: dark ? Colors.white : primary, size: 26)),
+          const SizedBox(width: Dimensions.paddingSizeDefault),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('sign_in_to_your_account', context) ?? 'Sign in to your account',
+                style: textBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: dark ? Colors.white : primary)),
+            const SizedBox(height: 2),
+            Text(getTranslated('sign_in_benefits', context) ?? 'Track orders, save addresses and keep your wishlist',
+                style: textRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+          ])),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        SizedBox(width: double.infinity, height: 48,
+          child: ElevatedButton.icon(
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.white, elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            icon: const Icon(Icons.login_rounded, size: 20),
+            label: Text(getTranslated('sign_in', context) ?? 'Sign In',
+                style: textMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.white)),
+          )),
+      ]),
+    );
+  }
+}
+
+
+/// Sign Out as a white card row matching the menu cards.
+class _SignOutRow extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SignOutRow({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).primaryColor;
+    final Color danger = Theme.of(context).colorScheme.error;
+    final bool dark = Provider.of<ThemeController>(context).darkTheme;
+    return Material(
+      color: dark ? Colors.white.withValues(alpha: .06) : Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
+          child: Row(children: [
+            Container(width: 44, height: 44,
+              decoration: BoxDecoration(color: danger.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
+              child: Padding(padding: const EdgeInsets.all(11), child: Image.asset(Images.logOut, color: danger))),
+            const SizedBox(width: Dimensions.paddingSizeDefault),
+            Expanded(child: Text(getTranslated('sign_out', context) ?? 'Sign Out',
+                style: textMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: danger))),
+            Icon(Icons.chevron_right_rounded, color: primary.withValues(alpha: .6)),
+          ]),
+        ),
+      ),
+    );
   }
 }

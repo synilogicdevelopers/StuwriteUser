@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stuwrite_user/features/home/widgets/best_deals_section.dart';
 import 'package:stuwrite_user/features/home/widgets/home_ui.dart';
 import 'package:stuwrite_user/common/basewidget/title_row_widget.dart';
 import 'package:stuwrite_user/features/address/controllers/address_controller.dart';
@@ -203,11 +204,10 @@ class _HomePageState extends State<HomePage> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 6)),
             SliverToBoxAdapter(child: BannersWidget()),
-            SliverToBoxAdapter(child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-              child: Text(getTranslated('explore_and_grab_the_best_deals', context) ?? 'Explore and grab the best deals',
-                textAlign: TextAlign.center,
-                style: robotoBold.copyWith(fontSize: 18, color: Theme.of(context).textTheme.bodyLarge?.color)),
+            // "Explore and grab the best deals": banner, deals + category tabs, product row and "See all".
+            const SliverToBoxAdapter(child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 10, 16, 2),
+              child: BestDealsSection(),
             )),
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
 

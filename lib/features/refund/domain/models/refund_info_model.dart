@@ -32,6 +32,10 @@ class Refund {
   double? couponDiscount;
   double? referralDiscount;
   double? refundAmount;
+  /// GST already included in the price (from the order line's GST columns).
+  double? gstIncluded;
+  /// True when the product is a book (shows the "seal" return note).
+  bool isBook = false;
 
   Refund(
       {this.productPrice,
@@ -53,6 +57,8 @@ class Refund {
     couponDiscount = json['coupon_discount'].toDouble();
     refundAmount = json['refund_amount'].toDouble();
     referralDiscount = double.tryParse(json['referral_discount'].toString()) ?? 0.0;
+    gstIncluded = json['gst_included'] != null ? double.tryParse(json['gst_included'].toString()) : null;
+    isBook = json['is_book']?.toString() == '1' || json['is_book'] == true;
   }
 
   Map<String, dynamic> toJson() {

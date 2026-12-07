@@ -197,20 +197,16 @@ class HomeProductCard extends StatefulWidget {
   State<HomeProductCard> createState() => _HomeProductCardState();
 }
 
-class _HomeProductCardState extends State<HomeProductCard> {
-  bool _busy = false;
-
+class _HomeProductCardState extends State<HomeProductCard> with HomeCartActions<HomeProductCard> {
   Product get product => widget.product;
+
+  @override
+  Product get cartProduct => widget.product;
 
   bool get _hasDiscount => (product.discount != null && product.discount! > 0) || (product.clearanceSale?.discountAmount ?? 0) > 0;
 
   bool get _outOfStock => (product.currentStock ?? 0) == 0 && product.productType == 'physical';
 
-  /// Products that need a colour / size / variation choice cannot be added with one tap.
-  bool get _needsOptions =>
-      (product.colors?.isNotEmpty ?? false) || (product.choiceOptions?.isNotEmpty ?? false) || (product.variation?.isNotEmpty ?? false);
-
-  int get _minQty => (product.minimumOrderQuantity ?? 1) < 1 ? 1 : (product.minimumOrderQuantity ?? 1);
 
   String _discountLabel(BuildContext context) {
     final bool clearance = (product.clearanceSale?.discountAmount ?? 0) > 0;
@@ -220,55 +216,6 @@ class _HomeProductCardState extends State<HomeProductCard> {
       return '${value.round()}%';
     }
     return HomeUi.trimPrice(PriceConverter.convertPrice(context, value));
-  }
-
-  Future<void> _run(Future<void> Function() action) async {
-    if(_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await action();
-    } finally {
-      if(mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  Future<void> _onAdd() async {
-    final cartController = Provider.of<CartController>(context, listen: false);
-    await _run(() async {
-      if(!_needsOptions) {
-        await cartController.quickAddToCart(product.id!, _minQty);
-        return;
-      }
-      // colour / size choices: reuse the normal options sheet
-      final detailsController = Provider.of<ProductDetailsController>(context, listen: false);
-      await detailsController.getProductDetails(context, '${product.slug}', '${product.slug}');
-      final details = detailsController.productDetailsModel;
-      if(!mounted || details == null) {
-        return;
-      }
-      await showModalBottomSheet(
-        context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
-        builder: (_) => CartBottomSheetWidget(product: details, callback: () {
-          showCustomSnackBarWidget(getTranslated('added_to_cart', context), context, snackBarType: SnackBarType.success);
-        }),
-      );
-    });
-  }
-
-  Future<void> _onChange(CartModel line, int delta) async {
-    final cartController = Provider.of<CartController>(context, listen: false);
-    final int next = (line.quantity ?? _minQty) + delta;
-    await _run(() async {
-      if(next < _minQty) {
-        await cartController.quickRemove(line.id);      // going below the minimum order quantity removes it
-      } else {
-        await cartController.quickSetQuantity(line.id, next);
-      }
-    });
   }
 
   @override
@@ -370,7 +317,7 @@ class _HomeProductCardState extends State<HomeProductCard> {
   );
 
   Widget _addButton() => GestureDetector(
-    onTap: _onAdd,
+    onTap: addToCart,
     child: Container(
       width: _actionWidth, height: _actionHeight, alignment: Alignment.center,
       decoration: BoxDecoration(
@@ -378,30 +325,30 @@ class _HomeProductCardState extends State<HomeProductCard> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HomeUi.addGreenOf(context), width: 1.3),
       ),
-      child: _busy
+      child: busy
         ? SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: HomeUi.addGreenOf(context)))
         : Text('ADD', style: robotoBold.copyWith(fontSize: 13, color: HomeUi.addGreenOf(context))),
     ),
   );
 
   Widget _counter(CartModel line) {
-    final int qty = line.quantity ?? _minQty;
+    final int qty = line.quantity ?? minQty;
     final int? stock = product.productType == 'physical' ? product.currentStock : null;
     final bool canIncrease = stock == null || qty < stock;
     Widget step(IconData icon, VoidCallback? onTap) => Expanded(child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _busy ? null : onTap,
+      onTap: busy ? null : onTap,
       child: SizedBox(height: _actionHeight, child: Icon(icon, size: 16, color: Colors.white.withValues(alpha: onTap == null ? .45 : 1))),
     ));
     return Container(
       width: _actionWidth, height: _actionHeight,
       decoration: BoxDecoration(color: HomeUi.addGreen, borderRadius: BorderRadius.circular(8)),
       child: Row(children: [
-        step(Icons.remove_rounded, () => _onChange(line, -1)),
-        _busy
+        step(Icons.remove_rounded, () => changeQty(line, -1)),
+        busy
           ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: Colors.white))
           : Text('$qty', style: robotoBold.copyWith(fontSize: 13, color: Colors.white)),
-        step(Icons.add_rounded, canIncrease ? () => _onChange(line, 1) : null),
+        step(Icons.add_rounded, canIncrease ? () => changeQty(line, 1) : null),
       ]),
     );
   }
@@ -429,5 +376,70 @@ class _CornerBadge extends StatelessWidget {
       child: Text(label, maxLines: 1,
         style: robotoBold.copyWith(fontSize: 10, letterSpacing: .3, height: 1.1, color: Colors.white)),
     );
+  }
+}
+
+
+/// Cart actions shared by the home product cards (Featured strip and the "Best deals" section):
+/// one-tap add for simple products, the options sheet for products with colour / size / variation,
+/// and +/- on the quantity (going below the minimum removes the line).
+mixin HomeCartActions<T extends StatefulWidget> on State<T> {
+  Product get cartProduct;
+
+  bool busy = false;
+
+  /// Products that need a colour / size / variation choice cannot be added with one tap.
+  bool get needsOptions =>
+      (cartProduct.colors?.isNotEmpty ?? false) || (cartProduct.choiceOptions?.isNotEmpty ?? false) || (cartProduct.variation?.isNotEmpty ?? false);
+
+  int get minQty => (cartProduct.minimumOrderQuantity ?? 1) < 1 ? 1 : (cartProduct.minimumOrderQuantity ?? 1);
+
+  Future<void> runBusy(Future<void> Function() action) async {
+    if(busy) {
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await action();
+    } finally {
+      if(mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  Future<void> addToCart() async {
+    final cartController = Provider.of<CartController>(context, listen: false);
+    await runBusy(() async {
+      if(!needsOptions) {
+        await cartController.quickAddToCart(cartProduct.id!, minQty);
+        return;
+      }
+      // colour / size choices: reuse the normal options sheet
+      final detailsController = Provider.of<ProductDetailsController>(context, listen: false);
+      await detailsController.getProductDetails(context, '${cartProduct.slug}', '${cartProduct.slug}');
+      final details = detailsController.productDetailsModel;
+      if(!mounted || details == null) {
+        return;
+      }
+      await showModalBottomSheet(
+        context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
+        builder: (_) => CartBottomSheetWidget(product: details, callback: () {
+          showCustomSnackBarWidget(getTranslated('added_to_cart', context), context, snackBarType: SnackBarType.success);
+        }),
+      );
+    });
+  }
+
+  Future<void> changeQty(CartModel line, int delta) async {
+    final cartController = Provider.of<CartController>(context, listen: false);
+    final int next = (line.quantity ?? minQty) + delta;
+    await runBusy(() async {
+      if(next < minQty) {
+        await cartController.quickRemove(line.id);      // going below the minimum order quantity removes it
+      } else {
+        await cartController.quickSetQuantity(line.id, next);
+      }
+    });
   }
 }

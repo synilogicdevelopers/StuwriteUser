@@ -63,8 +63,13 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                             child: TitleWithAmountRow(title: getTranslated('product_discount', context)!,
                                 amount: '-${PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.productTotalDiscount)}')),
 
-                        TitleWithAmountRow(title: getTranslated('tax', context)!,
-                            amount: PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.productTotalTax)),
+                        // GST is stored in the order line's GST columns (the old tax column stays 0), so show
+                        // the included GST when the server sends it; otherwise the old tax value.
+                        (refundController.refundInfoModel!.refund!.gstIncluded ?? 0) > 0
+                            ? TitleWithAmountRow(title: getTranslated('tax_included', context) ?? 'Tax (included)',
+                                amount: PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.gstIncluded))
+                            : TitleWithAmountRow(title: getTranslated('tax', context)!,
+                                amount: PriceConverter.convertPrice(context, refundController.refundInfoModel!.refund!.productTotalTax)),
 
                         Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                             child: TitleWithAmountRow(title: getTranslated('sub_total', context)!,
@@ -96,29 +101,57 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
-                // What the customer wants: Refund / Replacement / Exchange
+                // Books only: the client's return policy note about the page seal.
+                if (refundController.refundInfoModel?.refund?.isBook ?? false)
+                  Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                      decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFF2C46D))),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Icon(Icons.info_outline, size: 18, color: Color(0xFFB7791F)),
+                        const SizedBox(width: Dimensions.paddingSizeSmall),
+                        Expanded(child: Text(getTranslated('book_return_tagline', context) ??
+                            'Return Is Not Acceptable After Remove The Seal Of The Pages Of Books Only Not The Cover And Index Of The Books',
+                            style: textRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: const Color(0xFF7A5A12)))),
+                      ]),
+                    ),
+                  ),
+
+                // What the customer wants: Refund / Replacement / Exchange, as three equal options in one row.
                 Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall, 0),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(getTranslated('refund_type', context) ?? 'Refund type',
-                        style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    Wrap(spacing: 8, children: [
-                      for (final type in const ['refund', 'replacement', 'exchange'])
-                        ChoiceChip(
-                          label: Text(getTranslated('refund_type_$type', context) ?? type),
+                        style: textMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                    Row(children: [
+                      for (final type in const ['refund', 'replacement', 'exchange']) ...[
+                        if (type != 'refund') const SizedBox(width: Dimensions.paddingSizeSmall),
+                        Expanded(child: _RefundTypeOption(
+                          label: getTranslated('refund_type_$type', context) ?? type,
                           selected: _refundType == type,
-                          onSelected: (_) => setState(() => _refundType = type),
-                        ),
+                          onTap: () => setState(() => _refundType = type),
+                        )),
+                      ],
                     ]),
                   ]),
                 ),
 
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    child: Row(children: [
-                      Text(getTranslated('refund_reason', context)!, style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color )),
-                      Icon(Icons.keyboard_arrow_down, color: Theme.of(context).hintColor, size: 30)])),
+                // Reason for the request: one labelled text box with a hint (there is no reason dropdown).
+                Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, 0),
+                    child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(getTranslated('reason_for_request', context) ?? 'Reason for request',
+                          style: textMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                      const SizedBox(height: 2),
+                      // Always-visible hint (the shared text field only shows its hint once focused).
+                      Text(getTranslated('refund_reason_hint', context) ?? 'Tell us what went wrong with this item',
+                          style: textRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+                    ]))),
 
                 Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                     child: CustomTextFieldWidget(maxLines: 4,
+                        hintText: getTranslated('refund_reason_hint', context) ?? 'Tell us what went wrong with this item',
                         controller: _refundReasonController, inputAction: TextInputAction.done)
                 ),
 
@@ -158,6 +191,39 @@ class TitleWithAmountRow extends StatelessWidget {
       Text(title, style: textRegular.copyWith(color: Theme.of(context).hintColor)),
       Text(amount, style: textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
     ],
+    );
+  }
+}
+
+
+/// One of the three refund-type options: solid primary with white text when selected,
+/// outlined when not. Equal widths so the row never wraps.
+class _RefundTypeOption extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _RefundTypeOption({required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).primaryColor;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? primary : Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: selected ? primary : primary.withValues(alpha: .35)),
+        ),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(label, maxLines: 1, style: textMedium.copyWith(
+              color: selected ? Colors.white : primary, fontSize: Dimensions.fontSizeDefault)),
+        )),
+      ),
     );
   }
 }

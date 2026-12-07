@@ -1022,5 +1022,15 @@
   "credit_card": "Credit Card",
   "debit_card": "Debit Card",
   "upi_apps_subtitle": "Google Pay, PhonePe, Paytm and any UPI app",
-  "card_networks_subtitle": "Visa, Mastercard, RuPay and more"
+  "card_networks_subtitle": "Visa, Mastercard, RuPay and more",
+  "tax_included": "Tax (included)",
+  "reason_for_request": "Reason for request",
+  "refund_reason_hint": "Tell us what went wrong with this item",
+  "sign_in_to_your_account": "Sign in to your account",
+  "sign_in_benefits": "Track orders, save addresses and keep your wishlist",
+  "explore_and_grab": "Explore and grab",
+  "the_best_deals": "The best deals",
+  "up_to": "Up to",
+  "off_on_stationery_and_books": "off on stationery and books",
+  "see_all_products": "See all products"
 }
