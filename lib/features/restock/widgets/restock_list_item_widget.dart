@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_image_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_loader_widget.dart';
@@ -139,7 +140,7 @@ class RestockListItemWidget extends StatelessWidget {
 
                     product?.discount!= null && product!.discount! > 0 ?
                     Text(PriceConverter.convertPrice(context, product?.unitPrice),
-                        style: titleRegular.copyWith(color: Theme.of(context).hintColor,
+                        style: titleRegular.copyWith(color: ColorResources.oldPrice, decorationColor: ColorResources.oldPrice,
                             decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeSmall)
                     )
                         : const SizedBox.shrink(),

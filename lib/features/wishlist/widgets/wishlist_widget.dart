@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_asset_image_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_directionality_widget.dart';
@@ -155,9 +156,9 @@ class WishListWidget extends StatelessWidget {
                               wishlistModel?.productFullInfo?.unitPrice != null ?
                               PriceConverter.convertPrice(context, wishlistModel?.productFullInfo?.unitPrice) : '',
                               style: titilliumSemiBold.copyWith(
-                                color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
+                                color: ColorResources.oldPrice,
                                 decoration: TextDecoration.lineThrough,
-                                decorationColor: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
+                                decorationColor: ColorResources.oldPrice,
                               ),
                             ),
                           ) : const SizedBox(),

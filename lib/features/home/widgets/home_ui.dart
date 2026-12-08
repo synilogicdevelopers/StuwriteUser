@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:stuwrite_user/common/basewidget/custom_image_widget.dart';
@@ -282,8 +283,8 @@ class _HomeProductCardState extends State<HomeProductCard> with HomeCartActions<
               style: robotoBold.copyWith(fontSize: 16, color: ink)))),
             if(_hasDiscount) SizedBox(width: double.infinity, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(
               HomeUi.trimPrice(PriceConverter.convertPrice(context, product.unitPrice)),
-              style: textMedium.copyWith(fontSize: 12, color: HomeUi.muted(context),
-                decoration: TextDecoration.lineThrough, decorationColor: HomeUi.muted(context))))),
+              style: textMedium.copyWith(fontSize: 12, color: ColorResources.oldPrice,
+                decoration: TextDecoration.lineThrough, decorationColor: ColorResources.oldPrice)))),
           ])),
           const SizedBox(width: 5),
           Selector<CartController, CartModel?>(

@@ -1,4 +1,5 @@
 
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_directionality_widget.dart';
 import 'package:stuwrite_user/features/product_details/controllers/product_details_controller.dart';
@@ -80,7 +81,7 @@ class ProductTitleWidget extends StatelessWidget {
                 CustomDirectionalityWidget(
                   child: Text('${PriceConverter.convertPrice(context, startingPrice)}'
                       '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(context, endingPrice)}' : ''}',
-                      style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
+                      style: titilliumRegular.copyWith(color: ColorResources.oldPrice, decorationColor: ColorResources.oldPrice,
                           decoration: TextDecoration.lineThrough)),
                 ),
               ],

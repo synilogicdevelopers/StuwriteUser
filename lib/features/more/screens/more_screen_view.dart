@@ -340,8 +340,9 @@ class _MoreScreenState extends State<MoreScreen> {
                       Text(
                         '${getTranslated('version', context)} ${AppConstants.appVersion}',
                         style: textRegular.copyWith(
-                            fontSize: Dimensions.fontSizeLarge,
-                            color: Theme.of(context).hintColor),
+                            fontSize: Dimensions.fontSizeSmall,
+                            // dark text in light mode (was the faint hint colour); light text in dark mode
+                            color: Theme.of(context).textTheme.bodyLarge?.color),
                       ),
                     ]),
                   ),

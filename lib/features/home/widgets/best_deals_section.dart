@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:stuwrite_user/common/basewidget/custom_image_widget.dart';
@@ -382,8 +383,8 @@ class _DealProductCardState extends State<DealProductCard> with HomeCartActions<
             ),
             if (pct > 0)
               Text(HomeUi.trimPrice(PriceConverter.convertPrice(context, p.unitPrice)),
-                  style: textRegular.copyWith(fontSize: 12, color: Theme.of(context).hintColor,
-                      decoration: TextDecoration.lineThrough, decorationColor: Theme.of(context).hintColor)),
+                  style: textRegular.copyWith(fontSize: 12, color: ColorResources.oldPrice,
+                      decoration: TextDecoration.lineThrough, decorationColor: ColorResources.oldPrice)),
           ]),
           if (pct > 0)
             Padding(padding: const EdgeInsets.only(top: 2),

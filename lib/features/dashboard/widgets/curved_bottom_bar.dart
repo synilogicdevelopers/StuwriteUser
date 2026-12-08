@@ -89,7 +89,8 @@ class _TabItem extends StatelessWidget {
     // In dark mode the deep navy would vanish on the dark bar, so use the (lighter) theme colour / white instead.
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color activeColor = isDark ? color : CurvedBottomBar.activeBlue;
-    final Color tone = selected ? activeColor : (isDark ? Colors.white70 : color.withValues(alpha: .65));
+    // Unselected tabs: solid dark navy (light mode) so they stay clearly visible; selected = blue, bold, underlined.
+    final Color tone = selected ? activeColor : (isDark ? Colors.white70 : color);
     return InkWell(
       onTap: onTap,
       highlightColor: Colors.transparent,

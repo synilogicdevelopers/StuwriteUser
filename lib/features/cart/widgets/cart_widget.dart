@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_loader_widget.dart';
@@ -298,7 +299,8 @@ class _CartProductDetailsWidget extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: titleRegular.copyWith(
-                color: Theme.of(context).textTheme.titleMedium?.color,
+                color: ColorResources.oldPrice,
+                decorationColor: ColorResources.oldPrice,
                 decoration: TextDecoration.lineThrough,
                 fontSize: Dimensions.fontSizeSmall,
               ),

@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/discount_tag_widget.dart';
 import 'package:stuwrite_user/features/product/domain/models/product_model.dart';
@@ -128,7 +129,7 @@ class LatestProductWidget extends StatelessWidget {
                                       productModel.discount! > 0 || (productModel.clearanceSale?.discountAmount ?? 0) > 0 ?
                                   Text(
                                     PriceConverter.convertPrice(context, productModel.unitPrice),
-                                    style: textRegular.copyWith(color: Theme.of(context).hintColor,
+                                    style: textRegular.copyWith(color: ColorResources.oldPrice, decorationColor: ColorResources.oldPrice,
                                       decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeSmall,),
                                   ) : const SizedBox.shrink(),
                                   const SizedBox(height: Dimensions.paddingSizeExtraExtraSmall,

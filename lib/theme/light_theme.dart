@@ -12,7 +12,7 @@ ThemeData light({Color? primaryColor, Color? secondaryColor})=> ThemeData(
   primaryColor: _primaryColor,
   brightness: Brightness.light,
   highlightColor: Colors.white,
-  hintColor: ColorResources.colorPrimaryVariant, //Border Color
+  hintColor: ColorResources.textSecondary, // secondary text (placeholders, subtitles, hints) + some borders; was light blue 0xFFa4b8da
   splashColor: Colors.transparent,
   cardColor: Colors.white,
 
@@ -21,7 +21,7 @@ ThemeData light({Color? primaryColor, Color? secondaryColor})=> ThemeData(
   textTheme: TextTheme(
     bodyLarge: const TextStyle(color: Color(0xFF222324)),  // Text color primary
     bodyMedium: TextStyle(color: _primaryColor), // Text color Secondary
-    bodySmall: TextStyle(color: ColorResources.colorPrimaryVariant),  // Text color Light grey
+    bodySmall: TextStyle(color: ColorResources.textSecondary),  // secondary text, dark grey (was light blue)
 
     titleMedium: TextStyle(color: ColorResources.colorPrimaryDark),
 

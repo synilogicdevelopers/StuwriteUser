@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/common/basewidget/custom_directionality_widget.dart';
@@ -360,7 +361,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                                 CustomDirectionalityWidget(
                                   child: Text('${PriceConverter.convertPrice(context, startingPrice)}'
                                     '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(context, endingPrice)}' : ''}',
-                                    style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
+                                    style: titilliumRegular.copyWith(color: ColorResources.oldPrice, decorationColor: ColorResources.oldPrice,
                                       decoration: TextDecoration.lineThrough,
                                       fontSize: Dimensions.fontSizeLarge
                                     )

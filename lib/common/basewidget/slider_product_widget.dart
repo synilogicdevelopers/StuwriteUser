@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/utill/color_resources.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/features/product/domain/models/product_model.dart';
 import 'package:stuwrite_user/helper/price_converter.dart';
@@ -159,9 +160,9 @@ class SliderProductWidget extends StatelessWidget {
 
                   if(hasDiscount())
                     Text(PriceConverter.convertPrice(context, product.unitPrice), style: titleRegular.copyWith(
-                      color: Theme.of(context).hintColor,
+                      color: ColorResources.oldPrice,
                       decoration: TextDecoration.lineThrough,
-                      decorationColor: Theme.of(context).hintColor,
+                      decorationColor: ColorResources.oldPrice,
                       fontSize: Dimensions.fontSizeSmall,
                     )),
 
