@@ -1,3 +1,4 @@
+import 'package:stuwrite_user/features/order_details/widgets/shipment_tracking_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:stuwrite_user/features/order_details/widgets/order_gst_breakdown_widget.dart';
 import 'package:stuwrite_user/common/basewidget/custom_asset_image_widget.dart';
@@ -488,6 +489,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
+
+                          /// Shiprocket shipment tracking (shown once the order has an AWB)
+                          if (orderProvider.orders?.id != null && orderProvider.orders!.orderType != 'POS')
+                            ShipmentTrackingWidget(orderId: orderProvider.orders!.id!, phone: widget.phone),
 
                           SellerSectionWidget(order: orderProvider),
 

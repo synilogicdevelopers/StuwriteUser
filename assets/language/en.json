@@ -1032,5 +1032,22 @@
   "the_best_deals": "The best deals",
   "up_to": "Up to",
   "off_on_stationery_and_books": "off on stationery and books",
-  "see_all_products": "See all products"
+  "see_all_products": "See all products",
+  "shipment_tracking": "Shipment tracking",
+  "awb": "AWB",
+  "track_shipment": "Track Shipment",
+  "expected_delivery": "Expected delivery",
+  "see_all_updates": "See all updates",
+  "show_less": "Show less",
+  "shipment_status_preparing": "Preparing for shipment",
+  "shipment_status_shipment_booked": "Shipment booked",
+  "shipment_status_pickup_scheduled": "Pickup scheduled",
+  "shipment_status_picked_up": "Picked up",
+  "shipment_status_in_transit": "In transit",
+  "shipment_status_out_for_delivery": "Out for delivery",
+  "shipment_status_delivered": "Delivered",
+  "shipment_status_delivery_attempted": "Delivery attempted",
+  "shipment_status_returning": "Returning to seller",
+  "shipment_status_returned": "Returned to seller",
+  "shipment_status_cancelled": "Shipment cancelled"
 }

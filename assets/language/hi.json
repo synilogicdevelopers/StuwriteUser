@@ -1033,5 +1033,22 @@
   "the_best_deals": "सबसे अच्छे ऑफ़र",
   "up_to": "अधिकतम",
   "off_on_stationery_and_books": "छूट स्टेशनरी और किताबों पर",
-  "see_all_products": "सभी उत्पाद देखें"
+  "see_all_products": "सभी उत्पाद देखें",
+  "shipment_tracking": "शिपमेंट ट्रैकिंग",
+  "awb": "AWB",
+  "track_shipment": "शिपमेंट ट्रैक करें",
+  "expected_delivery": "अनुमानित डिलीवरी",
+  "see_all_updates": "सभी अपडेट देखें",
+  "show_less": "कम दिखाएं",
+  "shipment_status_preparing": "शिपमेंट की तैयारी",
+  "shipment_status_shipment_booked": "शिपमेंट बुक हो गया",
+  "shipment_status_pickup_scheduled": "पिकअप निर्धारित",
+  "shipment_status_picked_up": "पिकअप हो गया",
+  "shipment_status_in_transit": "रास्ते में",
+  "shipment_status_out_for_delivery": "डिलीवरी के लिए निकला",
+  "shipment_status_delivered": "डिलीवर हो गया",
+  "shipment_status_delivery_attempted": "डिलीवरी का प्रयास किया गया",
+  "shipment_status_returning": "विक्रेता को वापस जा रहा है",
+  "shipment_status_returned": "विक्रेता को वापस पहुँचा",
+  "shipment_status_cancelled": "शिपमेंट रद्द"
 }
